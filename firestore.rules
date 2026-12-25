@@ -1,0 +1,217 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// 1. products/{sku} (ID: ^[A-Z0-9]+(?:-[A-Z0-9]+)*$, length <= 40):
+//    - sku: string (immutable, equals document ID)
+//    - name: string (1..160 chars)
+//    - categoryId: string (^[a-z0-9-]+$, 1..60 chars)
+//    - description: string (0..4000 chars)
+//    - price: number | null (0..10000000)
+//    - stockQuantity: int | null (0..1000000)
+//    - images: list (<= 10 items, each map { url: https/assets 1..1000, storagePath <= 300, alt <= 200 })
+//    - specifications: map (<= 40 entries)
+//    - bulkPrices: list (<= 12 tiers, each map { minQty: int 2..1000000, maxQty?: int|null >= minQty, price: number > 0 })
+//    - featured: bool
+//    - status: string ('draft' | 'published')
+//    - createdAt: timestamp (immutable after create)
+//    - updatedAt: timestamp
+//    - publishedAt: timestamp when published, null/omitted when draft
+// 2. categories/{categoryId} (ID: ^[a-z0-9-]+$, length 1..60):
+//    - name: string (1..80 chars)
+//    - order: int | float (0..9999)
+//    - enabled: bool
+// 3. publicSettings/shop:
+//    - phone: string (<= 30)
+//    - whatsapp: string (<= 24)
+//    - hours: string (<= 140)
+//    - delivery: map { enabled: bool, rules: string (<= 1500) }
+//
+// Access Matrix:
+// - products/{sku}: allow get for admin or existing published doc; allow list for admin or status == 'published'; writes verified admin only.
+// - categories/{categoryId}: allow get for admin or existing enabled doc; allow list for admin or enabled == true; writes verified admin only.
+// - publicSettings/{docId}: allow get public for 'shop'; all other reads/writes verified admin only.
+// - All other paths: deny by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Fail-closed static verified administrator email check using safe token.get().
+    // Before deploying to Firebase, insert the exact verified admin email address, e.g.:
+    // return isAuthenticated() && request.auth.token.get('email_verified', false) == true && request.auth.token.get('email', '') == 'owner@yourdomain.com';
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.get('email_verified', false) == true
+        && (request.auth.token.get('email', '') in []);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidPrice(val) {
+      return val == null || ((val is int || val is float) && val >= 0 && val <= 10000000);
+    }
+
+    function isValidStockQuantity(val) {
+      return val == null || (val is int && val >= 0 && val <= 1000000);
+    }
+
+    function isValidImageItem(img) {
+      return img is map
+        && hasRequiredFields(img, ['url', 'storagePath', 'alt'])
+        && hasOnlyAllowedFields(img, ['url', 'storagePath', 'alt'])
+        && img.url is string
+        && img.url.size() >= 1 && img.url.size() <= 1000
+        && img.url.matches('^(https://|assets/).*')
+        && img.storagePath is string && img.storagePath.size() <= 300
+        && img.alt is string && img.alt.size() <= 200;
+    }
+
+    function isValidImageAt(images, idx) {
+      return images.size() <= idx || isValidImageItem(images[idx]);
+    }
+
+    function isValidImagesList(images) {
+      return images is list && images.size() <= 10
+        && isValidImageAt(images, 0) && isValidImageAt(images, 1)
+        && isValidImageAt(images, 2) && isValidImageAt(images, 3)
+        && isValidImageAt(images, 4) && isValidImageAt(images, 5)
+        && isValidImageAt(images, 6) && isValidImageAt(images, 7)
+        && isValidImageAt(images, 8) && isValidImageAt(images, 9);
+    }
+
+    function isValidBulkTier(tier) {
+      return tier is map
+        && hasRequiredFields(tier, ['minQty', 'price'])
+        && hasOnlyAllowedFields(tier, ['minQty', 'maxQty', 'price'])
+        && tier.minQty is int
+        && tier.minQty >= 2 && tier.minQty <= 1000000
+        && (!('maxQty' in tier) || tier.maxQty == null || (tier.maxQty is int && tier.maxQty >= tier.minQty && tier.maxQty <= 1000000))
+        && (tier.price is int || tier.price is float)
+        && tier.price > 0 && tier.price <= 10000000;
+    }
+
+    function isValidBulkAt(tiers, idx) {
+      return tiers.size() <= idx || isValidBulkTier(tiers[idx]);
+    }
+
+    function isValidBulkList(tiers) {
+      return tiers is list && tiers.size() <= 12
+        && isValidBulkAt(tiers, 0) && isValidBulkAt(tiers, 1)
+        && isValidBulkAt(tiers, 2) && isValidBulkAt(tiers, 3)
+        && isValidBulkAt(tiers, 4) && isValidBulkAt(tiers, 5)
+        && isValidBulkAt(tiers, 6) && isValidBulkAt(tiers, 7)
+        && isValidBulkAt(tiers, 8) && isValidBulkAt(tiers, 9)
+        && isValidBulkAt(tiers, 10) && isValidBulkAt(tiers, 11);
+    }
+
+    function isValidProduct(data, docId) {
+      return hasRequiredFields(data, [
+          'sku', 'name', 'categoryId', 'description', 'price',
+          'stockQuantity', 'images', 'specifications', 'bulkPrices',
+          'featured', 'status', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'sku', 'name', 'categoryId', 'description', 'price',
+          'stockQuantity', 'images', 'specifications', 'bulkPrices',
+          'featured', 'status', 'createdAt', 'updatedAt', 'publishedAt'
+        ])
+        && data.sku is string
+        && data.sku == docId
+        && data.sku.size() >= 1 && data.sku.size() <= 40
+        && data.sku.matches('^[A-Z0-9]+(?:-[A-Z0-9]+)*$')
+        && data.name is string
+        && data.name.size() >= 1 && data.name.size() <= 160
+        && data.categoryId is string
+        && data.categoryId.size() >= 1 && data.categoryId.size() <= 60
+        && data.categoryId.matches('^[a-z0-9-]+$')
+        && data.description is string
+        && data.description.size() <= 4000
+        && isValidPrice(data.price)
+        && isValidStockQuantity(data.stockQuantity)
+        && isValidImagesList(data.images)
+        && data.specifications is map && data.specifications.size() <= 40
+        && isValidBulkList(data.bulkPrices)
+        && data.featured is bool
+        && data.status is string
+        && (data.status == 'draft' || data.status == 'published')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (
+          (data.status == 'draft' && (!('publishedAt' in data) || data.publishedAt == null))
+          || (data.status == 'published' && 'publishedAt' in data && data.publishedAt is timestamp)
+        );
+    }
+
+    function isValidCategory(data) {
+      return hasRequiredFields(data, ['name', 'order', 'enabled'])
+        && hasOnlyAllowedFields(data, ['name', 'order', 'enabled'])
+        && data.name is string
+        && data.name.size() >= 1 && data.name.size() <= 80
+        && (data.order is int || data.order is float)
+        && data.order >= 0 && data.order <= 9999
+        && data.enabled is bool;
+    }
+
+    function isValidPublicSettings(data) {
+      return hasRequiredFields(data, ['phone', 'whatsapp', 'hours', 'delivery'])
+        && hasOnlyAllowedFields(data, ['phone', 'whatsapp', 'hours', 'delivery'])
+        && data.phone is string && data.phone.size() <= 30
+        && data.whatsapp is string && data.whatsapp.size() <= 24
+        && data.hours is string && data.hours.size() <= 140
+        && data.delivery is map
+        && hasRequiredFields(data.delivery, ['enabled', 'rules'])
+        && hasOnlyAllowedFields(data.delivery, ['enabled', 'rules'])
+        && data.delivery.enabled is bool
+        && data.delivery.rules is string && data.delivery.rules.size() <= 1500;
+    }
+
+    match /products/{sku} {
+      allow get: if isAdmin() || (resource != null && resource.data.get('status', '') == 'published');
+      allow list: if isAdmin() || resource.data.status == 'published';
+      allow create: if isAdmin()
+        && isValidProduct(request.resource.data, sku)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidProduct(request.resource.data, sku)
+        && areImmutableFieldsUnchanged(['sku', 'createdAt'])
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isAdmin() || (resource != null && resource.data.get('enabled', false) == true);
+      allow list: if isAdmin() || resource.data.enabled == true;
+      allow create, update: if isAdmin()
+        && categoryId.size() >= 1 && categoryId.size() <= 60
+        && categoryId.matches('^[a-z0-9-]+$')
+        && isValidCategory(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /publicSettings/{docId} {
+      allow get: if docId == 'shop' || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && docId == 'shop'
+        && isValidPublicSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

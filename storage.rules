@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// Nelco Radio — Firebase Storage Security Rules
+//
+// Public visitors may read uploaded product images under products/{sku}/.
+// Only verified administrators listed in isAdmin() may upload, replace, or delete images.
+// Uploads are strictly capped at 2 MB and limited to valid image MIME types.
+//
+// Before deploying, replace `[]` with the exact verified admin email address.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.get('email_verified', false) == true
+        && (request.auth.token.get('email', '') in []);
+    }
+
+    function isValidImageUpload() {
+      return request.resource != null
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
+    }
+
+    match /products/{sku}/{fileName} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && sku.matches('^[A-Z0-9]+(?:-[A-Z0-9]+)*$')
+        && sku.size() <= 40
+        && isValidImageUpload();
+      allow delete: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

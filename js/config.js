@@ -1,14 +1,39 @@
 /**
- * Nelco Radio — Default Store Configuration
+ * Nelco Radio — Centralized Store & Firebase Configuration
  *
- * Centralized source of truth for store identity, address, contact placeholders,
- * delivery visibility, and Phase 1 demo mode defaults.
+ * Source of truth for store identity, address, contact placeholders,
+ * delivery visibility, local demo mode, and Firebase web configuration slots.
  *
- * IMPORTANT:
+ * SECURITY & CONFIGURATION RULES:
  * - Never invent phone numbers, WhatsApp numbers, opening hours, or admin emails.
- * - Never place private credentials or service account keys in frontend code.
+ * - Never place private credentials, passwords, or service account keys here.
+ * - Leave FIREBASE_CONFIG empty until real Firebase project values are configured.
  * - Delivery is disabled by default until explicitly enabled by the store owner.
  */
+
+export const FIREBASE_CONFIG = Object.freeze({
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: "",
+});
+
+export const FIREBASE_SDK_VERSION = "11.6.0";
+
+/**
+ * Returns true only when required Firebase client configuration values are populated.
+ * @returns {boolean}
+ */
+export function isFirebaseConfigured() {
+  return Boolean(
+    FIREBASE_CONFIG.apiKey.trim() &&
+      FIREBASE_CONFIG.authDomain.trim() &&
+      FIREBASE_CONFIG.projectId.trim() &&
+      FIREBASE_CONFIG.appId.trim()
+  );
+}
 
 export const DEFAULT_SHOP_CONFIG = Object.freeze({
   shopName: "Nelco Radio",
@@ -19,7 +44,7 @@ export const DEFAULT_SHOP_CONFIG = Object.freeze({
   postalCode: "814101",
   country: "India",
 
-  // Unconfigured until the store owner enters verified details in Phase 2/3.
+  // Unconfigured until the store owner enters verified details via Admin / publicSettings/shop.
   phone: "",
   whatsappNumber: "",
   openingHours: "",
@@ -40,7 +65,7 @@ export const DEFAULT_SHOP_CONFIG = Object.freeze({
   currencyCode: "INR",
   currencySymbol: "₹",
 
-  // Canonical production deployment base URL (without trailing slash).
+  // Canonical deployment base URL (without trailing slash).
   siteUrl: "https://nelco-radio.bitturose1484.workers.dev",
 
   // Brand assets.
@@ -48,11 +73,22 @@ export const DEFAULT_SHOP_CONFIG = Object.freeze({
   markUrl: "assets/logo/nelco-mark.svg",
   ogImageUrl: "assets/images/og-share.jpg",
 
-  // Phase 1/Stage 1–3 runs on local JSON demo data (Stage 4 connects Firebase).
+  // Local JSON demo mode when Firebase is unconfigured; switches automatically to "production" once configured.
   dataMode: "demo",
 });
 
-let activeConfig = { ...DEFAULT_SHOP_CONFIG };
+let activeConfig = {
+  ...DEFAULT_SHOP_CONFIG,
+  dataMode: isFirebaseConfigured() ? "production" : "demo",
+};
+
+/**
+ * Returns whether the application is currently running in Demo Mode.
+ * @returns {boolean}
+ */
+export function isDemoMode() {
+  return !isFirebaseConfigured() && activeConfig.dataMode === "demo";
+}
 
 /**
  * Returns the active store configuration.
@@ -73,6 +109,7 @@ export function updateShopConfig(overrides) {
   activeConfig = {
     ...activeConfig,
     ...overrides,
+    dataMode: isFirebaseConfigured() ? "production" : "demo",
   };
   return activeConfig;
 }

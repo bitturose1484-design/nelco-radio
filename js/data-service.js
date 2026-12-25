@@ -1,12 +1,23 @@
 /**
- * Nelco Radio — Data Service (Local JSON Demo Mode; Firebase-ready for Stage 4)
+ * Nelco Radio — Data Service (Demo JSON Mode + Production Firestore Switch)
  *
- * Loads and validates categories, demo products, and preserved announcements
- * with in-flight Promise deduplication to prevent duplicate network requests,
- * strict SKU/bulk-tier/image-URL validation, and precomputed searchable text.
+ * Strict separation:
+ * - Demo Mode runs ONLY when Firebase is unconfigured (`!isFirebaseConfigured()`).
+ * - Production Mode queries Firebase directly and NEVER silently falls back to
+ *   demo prices or inventory if Firestore becomes unreachable.
  */
 
-import { getShopConfig } from "./config.js";
+import {
+  getShopConfig,
+  isFirebaseConfigured,
+  updateShopConfig,
+} from "./config.js";
+import {
+  fetchEnabledCategoriesFromFirestore,
+  fetchPublicShopSettingsFromFirestore,
+  fetchPublishedProductBySkuFromFirestore,
+  fetchPublishedProductsFromFirestore,
+} from "./firebase-client.js";
 import {
   isSafeImageUrl,
   isValidSku,
@@ -17,6 +28,7 @@ import {
 
 let categoriesPromise = null;
 let productsPromise = null;
+let settingsPromise = null;
 let announcementsPromise = null;
 
 async function fetchJson(path) {
@@ -28,7 +40,7 @@ async function fetchJson(path) {
 }
 
 /**
- * Validates and normalizes bulk pricing tiers per Section 9:
+ * Validates and normalizes bulk pricing tiers:
  * - Minimum quantities must be unique integers greater than 1.
  * - Unit prices must be strictly greater than zero.
  * - Higher quantity tiers must never exceed lower tier unit prices (or base price).
@@ -90,9 +102,15 @@ export function validateBulkPrices(rawBulk, basePrice = null) {
  * @param {unknown} item
  * @param {Set<string>} validCategoryIds
  * @param {Set<string>} seenSkus
+ * @param {boolean} [isDemoSource]
  * @returns {object | null}
  */
-export function validateProductRecord(item, validCategoryIds, seenSkus) {
+export function validateProductRecord(
+  item,
+  validCategoryIds,
+  seenSkus,
+  isDemoSource = !isFirebaseConfigured()
+) {
   if (!item || typeof item !== "object") return null;
 
   const sku = normalizeSku(item.sku);
@@ -120,9 +138,7 @@ export function validateProductRecord(item, validCategoryIds, seenSkus) {
     ? item.images
         .filter(
           (img) =>
-            img &&
-            typeof img === "object" &&
-            isSafeImageUrl(img.url)
+            img && typeof img === "object" && isSafeImageUrl(img.url)
         )
         .map((img) => ({
           url: img.url.trim(),
@@ -181,18 +197,22 @@ export function validateProductRecord(item, validCategoryIds, seenSkus) {
         ? item.publishedAt
         : null,
     searchText,
-    isDemo: true,
+    isDemo: Boolean(isDemoSource),
   };
 }
 
 /**
- * Loads and validates all enabled public categories (deduplicates concurrent requests).
+ * Loads enabled categories from Firestore (if configured) or local demo JSON.
  * @param {boolean} [forceRefresh]
  * @returns {Promise<Array<object>>}
  */
 export async function getCategories(forceRefresh = false) {
   if (!categoriesPromise || forceRefresh) {
-    categoriesPromise = fetchJson("sample-data/categories.json")
+    const loader = isFirebaseConfigured()
+      ? fetchEnabledCategoriesFromFirestore()
+      : fetchJson("sample-data/categories.json");
+
+    categoriesPromise = loader
       .then((data) => {
         if (!Array.isArray(data)) {
           throw new Error("Invalid categories data format.");
@@ -228,17 +248,19 @@ export async function getCategories(forceRefresh = false) {
 }
 
 /**
- * Loads published products from local JSON demo data with in-flight deduplication
- * and strict field validation.
+ * Loads published products from Firestore (if configured) or local demo JSON.
+ * Never falls back to Demo data when Firebase is configured.
  * @param {boolean} [forceRefresh]
  * @returns {Promise<Array<object>>}
  */
 export async function getPublishedProducts(forceRefresh = false) {
   if (!productsPromise || forceRefresh) {
-    productsPromise = Promise.all([
-      getCategories(forceRefresh),
-      fetchJson("sample-data/products.json"),
-    ])
+    const configured = isFirebaseConfigured();
+    const rawLoader = configured
+      ? fetchPublishedProductsFromFirestore()
+      : fetchJson("sample-data/products.json");
+
+    productsPromise = Promise.all([getCategories(forceRefresh), rawLoader])
       .then(([categories, rawProducts]) => {
         if (!Array.isArray(rawProducts)) {
           throw new Error("Invalid products data format.");
@@ -247,7 +269,9 @@ export async function getPublishedProducts(forceRefresh = false) {
         const seenSkus = new Set();
 
         return rawProducts
-          .map((item) => validateProductRecord(item, validCatIds, seenSkus))
+          .map((item) =>
+            validateProductRecord(item, validCatIds, seenSkus, !configured)
+          )
           .filter((product) => product && product.status === "published");
       })
       .catch((err) => {
@@ -269,15 +293,55 @@ export async function getPublishedProductBySku(rawSku) {
   if (!isValidSku(normalized)) {
     return null;
   }
+
+  if (isFirebaseConfigured()) {
+    const [categories, rawProduct] = await Promise.all([
+      getCategories(),
+      fetchPublishedProductBySkuFromFirestore(normalized),
+    ]);
+    if (!rawProduct) return null;
+    const validCatIds = new Set(categories.map((c) => c.id));
+    return validateProductRecord(rawProduct, validCatIds, new Set(), false);
+  }
+
   const products = await getPublishedProducts();
   return products.find((product) => product.sku === normalized) || null;
 }
 
 /**
- * Preserved for data continuity (not displayed publicly in current storefront stages).
+ * Loads Firestore publicSettings/shop overrides when Firebase is configured.
+ * Leaves config.js defaults untouched in Demo Mode.
+ * @param {boolean} [forceRefresh]
+ * @returns {Promise<object>}
+ */
+export async function loadPublicSettings(forceRefresh = false) {
+  if (!isFirebaseConfigured()) {
+    return getShopConfig();
+  }
+  if (!settingsPromise || forceRefresh) {
+    settingsPromise = fetchPublicShopSettingsFromFirestore()
+      .then((overrides) => {
+        if (overrides) {
+          updateShopConfig(overrides);
+        }
+        return getShopConfig();
+      })
+      .catch((err) => {
+        settingsPromise = null;
+        throw err;
+      });
+  }
+  return settingsPromise;
+}
+
+/**
+ * Preserved local announcement compatibility helper.
  * @returns {Promise<Array<object>>}
  */
 export async function getActiveAnnouncements() {
+  if (isFirebaseConfigured()) {
+    return [];
+  }
   if (!announcementsPromise) {
     announcementsPromise = fetchJson("sample-data/announcements.json")
       .then((data) => {
@@ -309,7 +373,7 @@ export async function getActiveAnnouncements() {
 }
 
 /**
- * Returns the active public shop configuration.
+ * Returns the active public shop configuration synchronously.
  */
 export function getPublicSettings() {
   return getShopConfig();

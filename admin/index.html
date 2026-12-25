@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#090C11" />
+    <title>Store Administration | Nelco Radio</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+    <link rel="stylesheet" href="../css/admin.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#admin-main">Skip to admin workspace</a>
+
+    <header class="site-header">
+      <div class="container header-main admin-header-main">
+        <a class="brand-link" href="../index.html" aria-label="Nelco Radio Storefront Home">
+          <img
+            class="brand-logo"
+            src="../assets/logo/nelco-logo.svg"
+            alt="Nelco Radio"
+            width="196"
+            height="38"
+          />
+        </a>
+
+        <div class="admin-header-badge-group">
+          <span class="badge badge--category">Admin Console</span>
+          <a class="btn btn--ghost btn--sm" href="../index.html">Storefront &nearr;</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="admin-main" class="section">
+      <div class="container">
+        <!-- Blocked State: Firebase Configuration Missing -->
+        <section id="admin-config-blocker" class="state-box admin-blocker" hidden>
+          <span class="badge badge--demo state-box__badge">Configuration Required</span>
+          <h1 class="state-box__title">Firebase Configuration Is Not Set</h1>
+          <p class="state-box__text">
+            For security, the Nelco Radio Admin Dashboard does not provide an unauthenticated
+            or fake demo login bypass. Complete the configuration items below before signing in.
+          </p>
+          <div class="admin-blocker__grid">
+            <article class="panel admin-checklist-card">
+              <h2>1. Firebase Client Config</h2>
+              <p>Populate your Firebase Web App credentials inside <code>js/config.js</code> (<code>FIREBASE_CONFIG</code>).</p>
+            </article>
+            <article class="panel admin-checklist-card">
+              <h2>2. Verified Admin Allowlist</h2>
+              <p>Insert your verified administrator email in <code>firestore.rules</code> and <code>storage.rules</code> inside <code>isAdmin()</code>.</p>
+            </article>
+            <article class="panel admin-checklist-card">
+              <h2>3. Firebase Products Enabled</h2>
+              <p>Enable Email/Password Authentication, Cloud Firestore, and Firebase Storage, then deploy your Security Rules &amp; Indexes.</p>
+            </article>
+          </div>
+          <div class="contact-actions state-box__actions">
+            <a class="btn btn--primary" href="../index.html">Return to Public Storefront</a>
+            <a class="btn btn--secondary" href="../products.html">Browse Catalogue</a>
+          </div>
+        </section>
+
+        <!-- Auth View: Sign In / Password Reset / Email Verification Gate -->
+        <section id="admin-auth-section" class="admin-auth-wrap" hidden>
+          <div class="panel admin-auth-card">
+            <span class="section-eyebrow">Protected Access</span>
+            <h1 class="section-title">Administrator Sign In</h1>
+            <p class="section-subtitle">
+              Only authorized, email-verified Nelco Radio administrators may edit products,
+              categories, images, or store settings.
+            </p>
+
+            <div id="admin-auth-alert" class="admin-alert" role="alert" hidden></div>
+
+            <form id="admin-login-form" class="admin-form" novalidate>
+              <div class="filter-group">
+                <label class="filter-label" for="admin-email">Administrator Email</label>
+                <input
+                  id="admin-email"
+                  class="input-control"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  placeholder="Enter verified admin email"
+                />
+              </div>
+              <div class="filter-group">
+                <label class="filter-label" for="admin-password">Password</label>
+                <input
+                  id="admin-password"
+                  class="input-control"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                  placeholder="Enter password"
+                />
+              </div>
+              <div class="admin-form-actions">
+                <button id="admin-login-btn" type="submit" class="btn btn--primary btn--full">
+                  Sign In to Admin Dashboard
+                </button>
+                <button id="admin-reset-btn" type="button" class="btn btn--ghost btn--full">
+                  Send Password Reset Email
+                </button>
+              </div>
+            </form>
+
+            <div id="admin-verify-box" class="admin-verify-box" hidden>
+              <h2 class="admin-verify-box__title">Email Verification Required</h2>
+              <p id="admin-verify-text" class="admin-verify-box__text"></p>
+              <div class="contact-actions">
+                <button id="admin-resend-verify-btn" type="button" class="btn btn--primary btn--sm">
+                  Send Verification Email
+                </button>
+                <button id="admin-verify-signout-btn" type="button" class="btn btn--secondary btn--sm">
+                  Sign Out
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Protected Admin Workspace (Only visible when signed in & verified) -->
+        <section id="admin-workspace" hidden>
+          <div class="admin-topbar">
+            <div>
+              <span class="section-eyebrow">Operations</span>
+              <h1 class="section-title">Inventory &amp; Store Management</h1>
+              <p id="admin-user-email" class="admin-user-meta"></p>
+            </div>
+            <div class="admin-topbar__actions">
+              <button id="admin-refresh-btn" type="button" class="btn btn--secondary btn--sm">
+                Refresh Data
+              </button>
+              <button id="admin-logout-btn" type="button" class="btn btn--ghost btn--sm">
+                Sign Out
+              </button>
+            </div>
+          </div>
+
+          <div id="admin-status-banner" class="admin-alert" role="alert" hidden></div>
+
+          <!-- Real Computed Summary Stats -->
+          <div class="admin-stats-grid" aria-label="Store metrics">
+            <article class="panel admin-stat">
+              <span class="admin-stat__label">Total Products</span>
+              <strong id="stat-total" class="admin-stat__val">--</strong>
+            </article>
+            <article class="panel admin-stat">
+              <span class="admin-stat__label">Published</span>
+              <strong id="stat-published" class="admin-stat__val">--</strong>
+            </article>
+            <article class="panel admin-stat">
+              <span class="admin-stat__label">Drafts</span>
+              <strong id="stat-drafts" class="admin-stat__val">--</strong>
+            </article>
+            <article class="panel admin-stat">
+              <span class="admin-stat__label">Out of Stock</span>
+              <strong id="stat-out" class="admin-stat__val">--</strong>
+            </article>
+            <article class="panel admin-stat">
+              <span class="admin-stat__label">Low Stock</span>
+              <strong id="stat-low" class="admin-stat__val">--</strong>
+            </article>
+            <article class="panel admin-stat">
+              <span class="admin-stat__label">Categories</span>
+              <strong id="stat-cats" class="admin-stat__val">--</strong>
+            </article>
+          </div>
+
+          <!-- Tab Switcher -->
+          <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+            <button type="button" class="btn btn--sm admin-tab is-active" role="tab" aria-selected="true" data-admin-tab="products">
+              Products
+            </button>
+            <button type="button" class="btn btn--sm admin-tab" role="tab" aria-selected="false" data-admin-tab="categories">
+              Categories
+            </button>
+            <button type="button" class="btn btn--sm admin-tab" role="tab" aria-selected="false" data-admin-tab="settings">
+              Shop Settings
+            </button>
+          </div>
+
+          <!-- Tab: Products -->
+          <div id="tab-products" class="admin-tab-panel">
+            <div class="admin-toolbar">
+              <div class="admin-toolbar__filters">
+                <label class="sr-only" for="admin-product-search">Search products</label>
+                <input id="admin-product-search" class="input-control" type="search" placeholder="Search SKU or product name..." />
+                <label class="sr-only" for="admin-product-status">Status filter</label>
+                <select id="admin-product-status" class="select-control">
+                  <option value="all">All Statuses</option>
+                  <option value="published">Published</option>
+                  <option value="draft">Draft</option>
+                </select>
+              </div>
+              <button id="admin-new-product-btn" type="button" class="btn btn--primary">
+                + Add Product
+              </button>
+            </div>
+
+            <div id="admin-products-list" class="admin-list"></div>
+          </div>
+
+          <!-- Tab: Categories -->
+          <div id="tab-categories" class="admin-tab-panel" hidden>
+            <div class="admin-split-grid">
+              <div class="panel">
+                <h2 class="detail-block__title">Add / Edit Category</h2>
+                <form id="admin-category-form" class="admin-form">
+                  <div class="filter-group">
+                    <label class="filter-label" for="cat-id-input">Category ID (slug)</label>
+                    <input id="cat-id-input" class="input-control" type="text" placeholder="e.g. sensors" required pattern="[a-z0-9-]+" />
+                  </div>
+                  <div class="filter-group">
+                    <label class="filter-label" for="cat-name-input">Display Name</label>
+                    <input id="cat-name-input" class="input-control" type="text" placeholder="e.g. Sensors" required maxlength="80" />
+                  </div>
+                  <div class="filter-group">
+                    <label class="filter-label" for="cat-order-input">Display Order</label>
+                    <input id="cat-order-input" class="input-control" type="number" min="0" value="1" required />
+                  </div>
+                  <label class="filter-check" for="cat-enabled-input">
+                    <input id="cat-enabled-input" type="checkbox" checked />
+                    <span>Enabled on Public Storefront</span>
+                  </label>
+                  <button type="submit" class="btn btn--primary">Save Category</button>
+                </form>
+              </div>
+
+              <div id="admin-categories-list" class="admin-list"></div>
+            </div>
+          </div>
+
+          <!-- Tab: Public Shop Settings -->
+          <div id="tab-settings" class="admin-tab-panel" hidden>
+            <div class="panel admin-settings-card">
+              <h2 class="detail-block__title">Public Shop Settings (<code>publicSettings/shop</code>)</h2>
+              <form id="admin-settings-form" class="admin-form">
+                <div class="filter-group">
+                  <label class="filter-label" for="set-phone">Verified Store Phone</label>
+                  <input id="set-phone" class="input-control" type="text" maxlength="30" placeholder="Leave blank if unconfigured" />
+                </div>
+                <div class="filter-group">
+                  <label class="filter-label" for="set-whatsapp">Verified WhatsApp Number (with country code)</label>
+                  <input id="set-whatsapp" class="input-control" type="text" maxlength="24" placeholder="e.g. +9198XXXXXXXX (leave blank if unconfigured)" />
+                </div>
+                <div class="filter-group">
+                  <label class="filter-label" for="set-hours">Opening Hours</label>
+                  <input id="set-hours" class="input-control" type="text" maxlength="140" placeholder="Leave blank if unconfigured" />
+                </div>
+                <label class="filter-check" for="set-delivery-enabled">
+                  <input id="set-delivery-enabled" type="checkbox" />
+                  <span>Show Delivery Information Section on Contact Page</span>
+                </label>
+                <div class="filter-group">
+                  <label class="filter-label" for="set-delivery-rules">Delivery / Pickup Rules</label>
+                  <textarea id="set-delivery-rules" class="input-control admin-textarea" rows="3" maxlength="1500" placeholder="Enter verified store pickup or delivery terms..."></textarea>
+                </div>
+                <button type="submit" class="btn btn--primary">Save Shop Settings</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Product Editor Dialog -->
+    <div id="admin-product-modal" class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title" hidden>
+      <div class="panel admin-modal__card">
+        <div class="admin-modal__header">
+          <h2 id="admin-modal-title" class="section-title">Product Editor</h2>
+          <button id="admin-modal-close" type="button" class="nav-toggle" aria-label="Close product editor">&times;</button>
+        </div>
+
+        <form id="admin-product-form" class="admin-form">
+          <div id="prod-form-error" class="admin-alert" role="alert" hidden></div>
+
+          <div class="admin-form-row">
+            <div class="filter-group">
+              <label class="filter-label" for="prod-sku">SKU (Immutable Document ID)</label>
+              <input id="prod-sku" class="input-control" type="text" required maxlength="40" placeholder="e.g. NR-ESP32-DEV-V1" />
+            </div>
+            <div class="filter-group">
+              <label class="filter-label" for="prod-category">Category</label>
+              <select id="prod-category" class="select-control" required></select>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="prod-name">Product Name</label>
+            <input id="prod-name" class="input-control" type="text" required maxlength="160" />
+          </div>
+
+          <div class="admin-form-row">
+            <div class="filter-group">
+              <label class="filter-label" for="prod-price">Unit Price (INR)</label>
+              <input id="prod-price" class="input-control" type="number" min="0" step="0.01" placeholder="Optional / valid INR" />
+            </div>
+            <div class="filter-group">
+              <label class="filter-label" for="prod-stock">Stock Quantity</label>
+              <input id="prod-stock" class="input-control" type="number" min="0" step="1" required />
+            </div>
+            <div class="filter-group">
+              <label class="filter-label" for="prod-status">Publication Status</label>
+              <select id="prod-status" class="select-control">
+                <option value="draft">Draft</option>
+                <option value="published">Published</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="filter-check" for="prod-featured">
+            <input id="prod-featured" type="checkbox" />
+            <span>Feature Product on Homepage</span>
+          </label>
+
+          <div class="filter-group">
+            <label class="filter-label" for="prod-description">Description</label>
+            <textarea id="prod-description" class="input-control admin-textarea" rows="3" maxlength="4000"></textarea>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="prod-image-url">Primary HTTPS Image URL (or upload below)</label>
+            <input id="prod-image-url" class="input-control" type="url" placeholder="https://... (leave empty if unavailable)" />
+          </div>
+
+          <div class="admin-upload-box">
+            <label class="filter-label" for="prod-image-file">Upload Product Image (&le; 2 MB)</label>
+            <input id="prod-image-file" class="input-control" type="file" accept="image/jpeg,image/png,image/webp,image/avif" />
+            <span id="prod-upload-progress" class="detail-note"></span>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="prod-specs-text">Technical Specifications (Key: Value per line)</label>
+            <textarea id="prod-specs-text" class="input-control admin-textarea" rows="3" placeholder="Operating Voltage: 5V&#10;Interface: USB Type-B"></textarea>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="prod-bulk-text">Bulk Pricing Tiers (minQty,maxQty,price per line)</label>
+            <textarea id="prod-bulk-text" class="input-control admin-textarea" rows="2" placeholder="10,49,420&#10;50,,390"></textarea>
+          </div>
+
+          <div class="contact-actions">
+            <button id="prod-save-btn" type="submit" class="btn btn--primary">Save Product</button>
+            <button id="prod-cancel-btn" type="button" class="btn btn--secondary">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="../js/admin.js"></script>
+  </body>
+</html>
