@@ -1,9 +1,9 @@
 /**
  * Nelco Radio — Product Catalogue Controller (products.html)
  *
- * Implements combined search (name & SKU), category filter, stock filter
- * (all / in-stock / out-of-stock), sorting (recent / price asc / price desc),
- * clear filters, URL parameter sync, and Load More pagination.
+ * Implements Robu/Quartz-style sidebar category list, active filter chips,
+ * combined search (name & SKU), stock filter, sorting, clear filters,
+ * URL query sync, mobile filter drawer, and Load More pagination.
  */
 
 import {
@@ -58,14 +58,12 @@ function getFilteredProducts() {
   const searchLower = state.filters.q.toLowerCase();
 
   const filtered = state.allProducts.filter((product) => {
-    // 1. Search by product name OR SKU
     if (searchLower) {
       const nameMatch = product.name.toLowerCase().includes(searchLower);
       const skuMatch = product.sku.toLowerCase().includes(searchLower);
       if (!nameMatch && !skuMatch) return false;
     }
 
-    // 2. Category filter
     if (
       state.filters.category !== "all" &&
       product.categoryId !== state.filters.category
@@ -73,7 +71,6 @@ function getFilteredProducts() {
       return false;
     }
 
-    // 3. Stock filter (derived from stockQuantity)
     if (state.filters.stock === "in-stock" && product.stockQuantity <= 0) {
       return false;
     }
@@ -84,7 +81,6 @@ function getFilteredProducts() {
     return true;
   });
 
-  // 4. Sorting
   filtered.sort((a, b) => {
     if (state.filters.sort === "price-asc") {
       return a.price - b.price;
@@ -92,11 +88,120 @@ function getFilteredProducts() {
     if (state.filters.sort === "price-desc") {
       return b.price - a.price;
     }
-    // Default: recently added
     return Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0);
   });
 
   return filtered;
+}
+
+function renderSidebarCategories() {
+  const listEl = document.getElementById("sidebar-category-list");
+  if (!listEl) return;
+
+  const counts = new Map();
+  for (const prod of state.allProducts) {
+    counts.set(prod.categoryId, (counts.get(prod.categoryId) || 0) + 1);
+  }
+
+  const buttons = [
+    `
+      <button
+        type="button"
+        class="cat-filter-btn"
+        data-cat-id="all"
+        aria-pressed="${state.filters.category === "all" ? "true" : "false"}"
+      >
+        <span>All Categories</span>
+        <span class="cat-filter-btn__count">${state.allProducts.length}</span>
+      </button>
+    `,
+    ...state.categories.map((cat) => {
+      const active = state.filters.category === cat.id;
+      const count = counts.get(cat.id) || 0;
+      return `
+        <button
+          type="button"
+          class="cat-filter-btn"
+          data-cat-id="${escapeHtml(cat.id)}"
+          aria-pressed="${active ? "true" : "false"}"
+        >
+          <span>${escapeHtml(cat.name)}</span>
+          <span class="cat-filter-btn__count">${count}</span>
+        </button>
+      `;
+    }),
+  ];
+
+  listEl.innerHTML = buttons.join("");
+
+  listEl.querySelectorAll("[data-cat-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.filters.category = btn.getAttribute("data-cat-id") || "all";
+      state.visibleCount = state.pageSize;
+      applyControlsFromState();
+      syncFiltersToUrl();
+      renderCatalogue();
+    });
+  });
+}
+
+function renderActiveFilterChips() {
+  const chipsEl = document.getElementById("active-filter-chips");
+  if (!chipsEl) return;
+
+  const chips = [];
+  if (state.filters.q) {
+    chips.push({
+      key: "q",
+      label: `Search: "${state.filters.q}"`,
+    });
+  }
+  if (state.filters.category !== "all") {
+    chips.push({
+      key: "category",
+      label: `Category: ${state.categoryMap.get(state.filters.category) || state.filters.category}`,
+    });
+  }
+  if (state.filters.stock !== "all") {
+    chips.push({
+      key: "stock",
+      label:
+        state.filters.stock === "in-stock"
+          ? "In Stock Only"
+          : "Out of Stock Only",
+    });
+  }
+
+  if (!chips.length) {
+    chipsEl.hidden = true;
+    chipsEl.innerHTML = "";
+    return;
+  }
+
+  chipsEl.hidden = false;
+  chipsEl.innerHTML = chips
+    .map(
+      (chip) => `
+      <button type="button" class="filter-chip" data-clear-chip="${chip.key}" aria-label="Remove filter ${escapeHtml(chip.label)}">
+        <span>${escapeHtml(chip.label)}</span>
+        <span aria-hidden="true">&times;</span>
+      </button>
+    `
+    )
+    .join("");
+
+  chipsEl.querySelectorAll("[data-clear-chip]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-clear-chip");
+      if (key === "q") state.filters.q = "";
+      if (key === "category") state.filters.category = "all";
+      if (key === "stock") state.filters.stock = "all";
+      state.visibleCount = state.pageSize;
+      applyControlsFromState();
+      syncFiltersToUrl();
+      renderCatalogue();
+    });
+  });
 }
 
 function renderCatalogue() {
@@ -105,6 +210,9 @@ function renderCatalogue() {
   const paginationEl = document.getElementById("pagination-bar");
   const loadMoreBtn = document.getElementById("load-more-btn");
   const pageStatusEl = document.getElementById("pagination-status");
+
+  renderSidebarCategories();
+  renderActiveFilterChips();
 
   if (!gridEl) return;
 
@@ -159,13 +267,11 @@ function renderCatalogue() {
       paginationEl.hidden = false;
       pageStatusEl.textContent = `Viewing ${visible.length} of ${filtered.length} products`;
       loadMoreBtn.textContent = `Load More (${Math.min(remaining, state.pageSize)} more)`;
+      loadMoreBtn.hidden = false;
     } else {
       paginationEl.hidden = filtered.length <= state.pageSize;
       pageStatusEl.textContent = `All ${filtered.length} matching products shown`;
       loadMoreBtn.hidden = true;
-    }
-    if (remaining > 0) {
-      loadMoreBtn.hidden = false;
     }
   }
 }
@@ -202,6 +308,15 @@ function bindFilterControls() {
   const sortSelect = document.getElementById("filter-sort");
   const clearBtn = document.getElementById("clear-filters-btn");
   const loadMoreBtn = document.getElementById("load-more-btn");
+  const mobileToggle = document.getElementById("mobile-filter-toggle");
+  const sidebar = document.getElementById("filter-sidebar");
+
+  if (mobileToggle && sidebar) {
+    mobileToggle.addEventListener("click", () => {
+      const open = sidebar.classList.toggle("is-open");
+      mobileToggle.setAttribute("aria-expanded", String(open));
+    });
+  }
 
   if (searchInput) {
     searchInput.addEventListener("input", (event) => {
@@ -274,16 +389,14 @@ async function initCataloguePage() {
     state.allProducts = products;
 
     if (categorySelect) {
-      const optionsHtml = [
+      categorySelect.innerHTML = [
         `<option value="all">All Categories</option>`,
         ...categories.map(
           (cat) =>
             `<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</option>`
         ),
       ].join("");
-      categorySelect.innerHTML = optionsHtml;
 
-      // Guard against unknown ?category= value in URL
       if (
         state.filters.category !== "all" &&
         !state.categoryMap.has(state.filters.category)

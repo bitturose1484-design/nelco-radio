@@ -32,17 +32,24 @@
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <div class="demo-ribbon" role="note" aria-label="Demo mode notice">
-      <div class="container demo-ribbon__inner">
-        <span class="badge badge--demo">DEMO MODE</span>
-        <span>
-          Phone, WhatsApp, and opening hours remain unconfigured until added by the store owner.
-        </span>
+    <div class="utility-bar" role="note" aria-label="Store utility and demo notice">
+      <div class="container utility-bar__inner">
+        <div class="utility-bar__left">
+          <span>Thana Road, Near Sona Hotel, Dumka (814101)</span>
+          <span class="utility-bar__demo">
+            <span class="badge badge--demo">DEMO MODE</span>
+            <span>Contact details remain blank until configured by the owner</span>
+          </span>
+        </div>
+        <div class="utility-bar__right">
+          <span>Currency: INR (₹)</span>
+          <span>WhatsApp Enquiries Only</span>
+        </div>
       </div>
     </div>
 
     <header class="site-header">
-      <div class="container header-inner">
+      <div class="container header-main">
         <a class="brand-link" href="index.html" aria-label="Nelco Radio Home">
           <img
             class="brand-logo"
@@ -53,39 +60,65 @@
           />
         </a>
 
-        <form class="header-search" role="search" data-search-redirect>
-          <label class="sr-only" for="header-search-input">Search components or SKU</label>
-          <input
-            id="header-search-input"
-            class="input-control"
-            type="search"
-            name="q"
-            placeholder="Search name or SKU..."
-          />
-          <button class="btn btn--secondary btn--sm" type="submit">Find</button>
-        </form>
+        <div class="header-search-wrap">
+          <form class="retail-search" role="search" data-search-redirect>
+            <label class="sr-only" for="header-search-category">Select category</label>
+            <select
+              id="header-search-category"
+              class="retail-search__cat"
+              name="category"
+            >
+              <option value="all">All Categories</option>
+            </select>
+            <label class="sr-only" for="header-search-input">Search components or SKU</label>
+            <input
+              id="header-search-input"
+              class="retail-search__input"
+              type="search"
+              name="q"
+              placeholder="Search Arduino, ESP32, NRF24L01, L298N, or SKU..."
+            />
+            <button class="retail-search__btn" type="submit">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <span>Search</span>
+            </button>
+          </form>
+        </div>
 
-        <button
-          id="nav-toggle"
-          class="nav-toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="site-nav"
-          aria-label="Toggle navigation menu"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
-        </button>
+        <div class="header-actions">
+          <button
+            id="nav-toggle"
+            class="nav-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="site-nav"
+            aria-label="Toggle navigation menu"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
 
-        <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
-          <a class="nav-link" href="index.html">Home</a>
-          <a class="nav-link" href="products.html">Catalogue</a>
-          <a class="nav-link" href="contact.html" aria-current="page">Contact</a>
-        </nav>
+          <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
+            <a class="nav-link" href="index.html">Home</a>
+            <a class="nav-link" href="products.html">Catalogue</a>
+            <a class="nav-link" href="contact.html" aria-current="page">Contact</a>
+          </nav>
+        </div>
       </div>
+
+      <nav class="dept-bar" aria-label="Component departments">
+        <div class="container">
+          <div id="dept-bar-list" class="dept-bar__scroll">
+            <a class="dept-pill" href="products.html">All Parts</a>
+          </div>
+        </div>
+      </nav>
     </header>
 
     <main id="main-content">

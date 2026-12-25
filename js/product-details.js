@@ -1,9 +1,9 @@
 /**
  * Nelco Radio — Product Detail Page Controller (product.html?id=URL_ENCODED_SKU)
  *
- * Handles missing IDs, invalid SKU formats, unpublished/missing products,
- * image gallery switching, bulk pricing tiers, technical specs, share action,
- * WhatsApp enquiry button state, Product structured data, and related products.
+ * Includes interactive Quantity & Bulk Pricing Tier Estimator (no online payment,
+ * updates WhatsApp enquiry quantity), gallery switcher, technical specs, share
+ * button, structured data, and related products.
  */
 
 import {
@@ -24,6 +24,7 @@ import {
   showToast,
 } from "./utils.js";
 import {
+  buildWhatsAppEnquiry,
   getCanonicalProductLink,
   renderWhatsAppControlHtml,
 } from "./whatsapp.js";
@@ -48,10 +49,35 @@ function renderErrorState(title, message) {
 
 function formatTierRange(tier) {
   const min = Number(tier.minQty);
-  const max = tier.maxQty === null || tier.maxQty === undefined ? null : Number(tier.maxQty);
+  const max =
+    tier.maxQty === null || tier.maxQty === undefined
+      ? null
+      : Number(tier.maxQty);
   if (max === null) return `${min}+ pieces`;
   if (min === max) return `${min} piece`;
   return `${min}–${max} pieces`;
+}
+
+function resolveTierForQuantity(product, quantity) {
+  const qty = Math.max(1, Math.floor(Number(quantity) || 1));
+  if (!Array.isArray(product.bulkPrices) || !product.bulkPrices.length) {
+    return { index: -1, unitPrice: Number(product.price) };
+  }
+  const idx = product.bulkPrices.findIndex((tier) => {
+    const min = Number(tier.minQty);
+    const max =
+      tier.maxQty === null || tier.maxQty === undefined
+        ? Infinity
+        : Number(tier.maxQty);
+    return qty >= min && qty <= max;
+  });
+  if (idx === -1) {
+    return { index: -1, unitPrice: Number(product.price) };
+  }
+  return {
+    index: idx,
+    unitPrice: Number(product.bulkPrices[idx].price),
+  };
 }
 
 function injectProductStructuredData(product, categoryName, stock) {
@@ -104,7 +130,6 @@ function renderProductDetail(product, categoryMap, settings) {
           },
         ];
 
-  // Update page metadata
   document.title = `${product.name} (${product.sku}) | ${settings.shopName}`;
   const metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc) {
@@ -151,7 +176,7 @@ function renderProductDetail(product, categoryMap, settings) {
         <h2 class="detail-block__title">Bulk Pricing Tiers ${
           product.isDemo ? '<span class="badge badge--demo">DEMO</span>' : ""
         }</h2>
-        <table class="data-table">
+        <table class="data-table" id="bulk-tiers-table">
           <thead>
             <tr>
               <th scope="col">Quantity</th>
@@ -161,8 +186,8 @@ function renderProductDetail(product, categoryMap, settings) {
           <tbody>
             ${product.bulkPrices
               .map(
-                (tier) => `
-              <tr>
+                (tier, idx) => `
+              <tr data-tier-index="${idx}" class="${idx === 0 ? "is-active-tier" : ""}">
                 <td>${escapeHtml(formatTierRange(tier))}</td>
                 <td><strong>${formatINR(tier.price)}</strong> / pc</td>
               </tr>
@@ -199,6 +224,7 @@ function renderProductDetail(product, categoryMap, settings) {
       : "";
 
   const waControl = renderWhatsAppControlHtml(product, {
+    id: "detail-wa-btn",
     label: settings.whatsappNumber
       ? "Enquire on WhatsApp"
       : "WhatsApp Enquiry (Unavailable)",
@@ -238,33 +264,99 @@ function renderProductDetail(product, categoryMap, settings) {
 
         <h1 class="detail-title">${escapeHtml(product.name)}</h1>
 
-        <div class="detail-price-box">
-          <span class="detail-price">${formatINR(product.price)}</span>
-          <span class="badge ${stock.badgeClass}">${escapeHtml(stock.label)}</span>
-          ${product.isDemo ? '<span class="badge badge--demo">DEMO PRICE &amp; STOCK</span>' : ""}
-        </div>
-
         <p style="color:var(--text-secondary); margin-top:0;">${escapeHtml(product.description)}</p>
 
-        <div class="detail-actions">
-          ${waControl}
-          <button type="button" class="btn btn--secondary" id="share-product-btn">
-            ${getIconSvg("share")}
-            <span>Share Product</span>
-          </button>
-        </div>
+        <div class="detail-order-card">
+          <div class="detail-price-box">
+            <span class="detail-price" id="detail-unit-price">${formatINR(product.price)}</span>
+            <span class="badge ${stock.badgeClass}">${escapeHtml(stock.label)}</span>
+            ${product.isDemo ? '<span class="badge badge--demo">DEMO PRICE &amp; STOCK</span>' : ""}
+          </div>
 
-        ${
-          !settings.whatsappNumber
-            ? '<p class="detail-note">WhatsApp ordering is disabled until the store owner configures a WhatsApp number in Settings.</p>'
-            : '<p class="detail-note">Orders are handled via WhatsApp enquiry only. No online payment required.</p>'
-        }
+          <div class="qty-estimator">
+            <label class="filter-label" for="enquiry-qty" style="margin:0;">Enquiry Qty:</label>
+            <div class="qty-stepper">
+              <button type="button" id="qty-dec" aria-label="Decrease quantity">&minus;</button>
+              <input id="enquiry-qty" type="number" min="1" max="999" value="1" aria-label="Enquiry quantity" />
+              <button type="button" id="qty-inc" aria-label="Increase quantity">+</button>
+            </div>
+            <div class="qty-estimator__summary" id="qty-estimate-text">
+              Est. 1 pc: <strong>${formatINR(product.price)}</strong>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            ${waControl}
+            <button type="button" class="btn btn--secondary" id="share-product-btn">
+              ${getIconSvg("share")}
+              <span>Share Product</span>
+            </button>
+          </div>
+
+          ${
+            !settings.whatsappNumber
+              ? '<p class="detail-note">WhatsApp ordering is disabled until the store owner configures a WhatsApp number in Settings.</p>'
+              : '<p class="detail-note">Orders are handled via WhatsApp enquiry only. No online payment required.</p>'
+          }
+        </div>
 
         ${bulkHtml}
         ${specsHtml}
       </div>
     </div>
   `;
+
+  // Wire quantity bulk tier estimator
+  const qtyInput = document.getElementById("enquiry-qty");
+  const decBtn = document.getElementById("qty-dec");
+  const incBtn = document.getElementById("qty-inc");
+  const unitPriceEl = document.getElementById("detail-unit-price");
+  const estimateEl = document.getElementById("qty-estimate-text");
+  const bulkTable = document.getElementById("bulk-tiers-table");
+  const waBtn = document.getElementById("detail-wa-btn");
+
+  const updateEstimate = () => {
+    const qty = Math.max(1, Math.min(999, Math.floor(Number(qtyInput?.value) || 1)));
+    if (qtyInput) qtyInput.value = String(qty);
+
+    const { index, unitPrice } = resolveTierForQuantity(product, qty);
+    const total = unitPrice * qty;
+
+    if (unitPriceEl) {
+      unitPriceEl.textContent = formatINR(unitPrice);
+    }
+    if (estimateEl) {
+      estimateEl.innerHTML = `Est. ${qty} ${qty === 1 ? "pc" : "pcs"} (${formatINR(unitPrice)}/pc): <strong>${formatINR(total)}</strong>`;
+    }
+    if (bulkTable) {
+      bulkTable.querySelectorAll("[data-tier-index]").forEach((row) => {
+        row.classList.toggle(
+          "is-active-tier",
+          Number(row.getAttribute("data-tier-index")) === index
+        );
+      });
+    }
+    if (waBtn && waBtn.tagName === "A") {
+      const updated = buildWhatsAppEnquiry(product, settings, undefined, qty);
+      if (updated.enabled) {
+        waBtn.setAttribute("href", updated.url);
+      }
+    }
+  };
+
+  if (qtyInput) qtyInput.addEventListener("input", updateEstimate);
+  if (decBtn && qtyInput) {
+    decBtn.addEventListener("click", () => {
+      qtyInput.value = String(Math.max(1, Number(qtyInput.value || 1) - 1));
+      updateEstimate();
+    });
+  }
+  if (incBtn && qtyInput) {
+    incBtn.addEventListener("click", () => {
+      qtyInput.value = String(Math.min(999, Number(qtyInput.value || 1) + 1));
+      updateEstimate();
+    });
+  }
 
   // Wire image gallery thumbnail switching
   const mainImg = document.getElementById("detail-main-image");
@@ -313,7 +405,12 @@ function renderProductDetail(product, categoryMap, settings) {
   }
 }
 
-function renderRelatedProducts(currentProduct, allProducts, categoryMap, lowStockThreshold) {
+function renderRelatedProducts(
+  currentProduct,
+  allProducts,
+  categoryMap,
+  lowStockThreshold
+) {
   const section = document.getElementById("related-products-section");
   const grid = document.getElementById("related-products-grid");
   if (!section || !grid) return;

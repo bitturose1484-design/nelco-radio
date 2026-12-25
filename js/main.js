@@ -1,8 +1,8 @@
 /**
  * Nelco Radio — Homepage Controller (Phase 1)
  *
- * Loads active announcements, categories, featured products, new arrivals,
- * delivery rules, and store location summary from local JSON demo data.
+ * Renders active announcements, 8 component categories, interactive featured
+ * department tabs, new arrivals by publication date, delivery info, and location summary.
  */
 
 import {
@@ -73,41 +73,80 @@ function renderCategories(categories, products) {
     .join("");
 }
 
-function renderFeaturedAndArrivals(products, categoryMap, lowStockThreshold) {
+function renderFeaturedWithTabs(products, categoryMap, lowStockThreshold) {
   const featuredGrid = document.getElementById("featured-products-grid");
+  const tabsWrap = document.getElementById("featured-dept-tabs");
+  if (!featuredGrid) return;
+
+  const renderTabSlice = (group) => {
+    let subset;
+    if (group === "featured") {
+      subset = products.filter((p) => p.featured === true);
+    } else if (group === "boards") {
+      subset = products.filter(
+        (p) =>
+          p.categoryId === "boards-microcontrollers" ||
+          p.categoryId === "wireless-modules"
+      );
+    } else if (group === "sensors") {
+      subset = products.filter((p) => p.categoryId === "sensors");
+    } else if (group === "motors-power") {
+      subset = products.filter(
+        (p) =>
+          p.categoryId === "motors-wheels" ||
+          p.categoryId === "motor-drivers" ||
+          p.categoryId === "batteries-power"
+      );
+    } else {
+      subset = products.filter((p) => p.featured === true);
+    }
+
+    const slice = subset.slice(0, 4);
+    if (!slice.length) {
+      featuredGrid.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><p class="state-box__text">No matching products in this group yet.</p></div>`;
+      return;
+    }
+    featuredGrid.innerHTML = slice
+      .map((p) => renderProductCardHtml(p, categoryMap, lowStockThreshold))
+      .join("");
+  };
+
+  renderTabSlice("featured");
+
+  if (tabsWrap) {
+    const buttons = tabsWrap.querySelectorAll("[data-dept-tab]");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        buttons.forEach((b) => b.setAttribute("aria-selected", "false"));
+        btn.setAttribute("aria-selected", "true");
+        renderTabSlice(btn.getAttribute("data-dept-tab") || "featured");
+      });
+    });
+  }
+}
+
+function renderArrivals(products, categoryMap, lowStockThreshold) {
   const arrivalsGrid = document.getElementById("new-arrivals-grid");
+  if (!arrivalsGrid) return;
 
-  if (featuredGrid) {
-    const featured = products.filter((p) => p.featured === true).slice(0, 4);
-    if (!featured.length) {
-      featuredGrid.innerHTML = `<div class="state-box"><p class="state-box__text">No featured products configured yet.</p></div>`;
-    } else {
-      featuredGrid.innerHTML = featured
-        .map((p) => renderProductCardHtml(p, categoryMap, lowStockThreshold))
-        .join("");
-    }
+  const arrivals = [...products]
+    .sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0))
+    .slice(0, 4);
+
+  if (!arrivals.length) {
+    arrivalsGrid.innerHTML = `<div class="state-box"><p class="state-box__text">No products available yet.</p></div>`;
+    return;
   }
 
-  if (arrivalsGrid) {
-    const arrivals = [...products]
-      .sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0))
-      .slice(0, 4);
-
-    if (!arrivals.length) {
-      arrivalsGrid.innerHTML = `<div class="state-box"><p class="state-box__text">No products available yet.</p></div>`;
-    } else {
-      arrivalsGrid.innerHTML = arrivals
-        .map((p) => renderProductCardHtml(p, categoryMap, lowStockThreshold))
-        .join("");
-    }
-  }
+  arrivalsGrid.innerHTML = arrivals
+    .map((p) => renderProductCardHtml(p, categoryMap, lowStockThreshold))
+    .join("");
 }
 
 async function initHomepage() {
   initSharedChrome();
   const settings = getPublicSettings();
 
-  // Render delivery and contact sections immediately from default settings
   renderDeliverySection(document.getElementById("delivery-section"), settings);
   renderShopContactSummary(
     document.getElementById("home-contact-summary"),
@@ -125,11 +164,8 @@ async function initHomepage() {
 
     renderAnnouncements(announcements);
     renderCategories(categories, products);
-    renderFeaturedAndArrivals(
-      products,
-      categoryMap,
-      settings.lowStockThreshold
-    );
+    renderFeaturedWithTabs(products, categoryMap, settings.lowStockThreshold);
+    renderArrivals(products, categoryMap, settings.lowStockThreshold);
   } catch (error) {
     console.error("Failed to load homepage data:", error);
     const featuredGrid = document.getElementById("featured-products-grid");

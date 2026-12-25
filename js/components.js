@@ -1,11 +1,13 @@
 /**
- * Nelco Radio — Shared UI Components & Chrome Initializer
+ * Nelco Radio — Shared UI Components & Retail Chrome Initializer
  *
- * Centralizes reusable rendering for product cards, delivery section visibility,
- * mobile navigation drawer, header search, and shop contact placeholders.
+ * Centralizes reusable rendering for retail product cards, delivery section visibility,
+ * horizontal department quick-nav strip, header category search, mobile drawer,
+ * and shop contact summary.
  */
 
 import { getShopConfig } from "./config.js";
+import { getCategories } from "./data-service.js";
 import {
   buildProductUrl,
   deriveStockInfo,
@@ -16,7 +18,37 @@ import {
 import { renderWhatsAppControlHtml } from "./whatsapp.js";
 
 /**
- * Renders a single product card HTML string.
+ * Extracts a concise 1-line technical spec summary for retail product cards.
+ * @param {object} product
+ * @returns {string}
+ */
+function getSpecsSnippet(product) {
+  if (!product.specifications || typeof product.specifications !== "object") {
+    return "";
+  }
+  const entries = Object.entries(product.specifications).slice(0, 2);
+  return entries.map(([k, v]) => `${k}: ${v}`).join(" • ");
+}
+
+/**
+ * Returns the lowest bulk unit price if bulk tiers exist and discount below base price.
+ * @param {object} product
+ * @returns {number | null}
+ */
+function getLowestBulkPrice(product) {
+  if (!Array.isArray(product.bulkPrices) || !product.bulkPrices.length) {
+    return null;
+  }
+  const prices = product.bulkPrices
+    .map((t) => Number(t.price))
+    .filter((p) => Number.isFinite(p) && p > 0);
+  if (!prices.length) return null;
+  const lowest = Math.min(...prices);
+  return lowest < Number(product.price) ? lowest : null;
+}
+
+/**
+ * Renders a single retail-grade product card HTML string.
  * @param {object} product
  * @param {Map<string, string>} categoryMap
  * @param {number} lowStockThreshold
@@ -35,6 +67,9 @@ export function renderProductCardHtml(product, categoryMap, lowStockThreshold = 
     ? `<span class="badge badge--demo" title="Sample demonstration price and stock">DEMO</span>`
     : "";
 
+  const specsLine = getSpecsSnippet(product);
+  const lowestBulk = getLowestBulkPrice(product);
+
   return `
     <article class="product-card" data-sku="${escapeHtml(product.sku)}">
       <a class="product-card__media" href="${detailUrl}" aria-label="View details for ${escapeHtml(product.name)}">
@@ -47,6 +82,7 @@ export function renderProductCardHtml(product, categoryMap, lowStockThreshold = 
           height="300"
         />
         <span class="product-card__sku-tag">${escapeHtml(product.sku)}</span>
+        <span class="product-card__stock-pin badge ${stock.badgeClass}">${escapeHtml(stock.label)}</span>
       </a>
       <div class="product-card__body">
         <div class="product-card__badges">
@@ -56,9 +92,18 @@ export function renderProductCardHtml(product, categoryMap, lowStockThreshold = 
         <h3 class="product-card__title">
           <a href="${detailUrl}">${escapeHtml(product.name)}</a>
         </h3>
-        <div class="product-card__price-row">
+        ${
+          specsLine
+            ? `<p class="product-card__specs-line" title="${escapeHtml(specsLine)}">${escapeHtml(specsLine)}</p>`
+            : ""
+        }
+        <div class="product-card__price-box">
           <span class="product-card__price">${formatINR(product.price)}</span>
-          <span class="badge ${stock.badgeClass}">${escapeHtml(stock.label)}</span>
+          ${
+            lowestBulk !== null
+              ? `<span class="product-card__bulk-hint">Bulk from ${formatINR(lowestBulk)}</span>`
+              : ""
+          }
         </div>
         <div class="product-card__actions">
           <a class="btn btn--secondary btn--sm" href="${detailUrl}">View Details</a>
@@ -120,7 +165,57 @@ export function renderDeliverySection(sectionEl, configOverride) {
 }
 
 /**
- * Initializes shared navigation toggle, header search redirect, and footer fields.
+ * Hydrates the horizontal department quick-nav strip and header search category dropdown.
+ */
+async function hydrateDepartmentBarAndSearch() {
+  const deptNav = document.getElementById("dept-bar-list");
+  const headerCatSelect = document.getElementById("header-search-category");
+
+  if (!deptNav && !headerCatSelect) return;
+
+  try {
+    const categories = await getCategories();
+    const activeCat = new URLSearchParams(window.location.search).get("category") || "all";
+
+    if (deptNav) {
+      const links = [
+        `<a class="dept-pill${activeCat === "all" && window.location.pathname.endsWith("products.html") ? " is-active" : ""}" href="products.html">All Parts</a>`,
+        ...categories.map(
+          (cat) => `
+          <a class="dept-pill${activeCat === cat.id ? " is-active" : ""}" href="products.html?category=${encodeURIComponent(cat.id)}">
+            ${escapeHtml(cat.name)}
+          </a>
+        `
+        ),
+      ];
+      deptNav.innerHTML = links.join("");
+    }
+
+    if (headerCatSelect) {
+      headerCatSelect.innerHTML = [
+        `<option value="all">All Categories</option>`,
+        ...categories.map(
+          (cat) =>
+            `<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</option>`
+        ),
+      ].join("");
+
+      const currentParams = new URLSearchParams(window.location.search);
+      const urlQ = currentParams.get("q");
+      const urlCat = currentParams.get("category");
+      const headerInput = document.getElementById("header-search-input");
+      if (headerInput && urlQ) headerInput.value = urlQ;
+      if (urlCat && categories.some((c) => c.id === urlCat)) {
+        headerCatSelect.value = urlCat;
+      }
+    }
+  } catch {
+    // Non-fatal fallback if offline
+  }
+}
+
+/**
+ * Initializes shared navigation toggle, header search redirect, department bar, and footer fields.
  */
 export function initSharedChrome() {
   const config = getShopConfig();
@@ -151,18 +246,25 @@ export function initSharedChrome() {
     });
   }
 
-  // Header & Hero search form routing to products.html?q=...
+  // Header & Hero search form routing to products.html?q=...&category=...
   document.querySelectorAll("[data-search-redirect]").forEach((form) => {
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const input = form.querySelector("input[type='search'], input[name='q']");
+      const catSelect = form.querySelector("select[name='category']");
       const query = input ? input.value.trim() : "";
-      const target = query
-        ? `products.html?q=${encodeURIComponent(query)}`
-        : "products.html";
-      window.location.href = target;
+      const category = catSelect ? catSelect.value : "all";
+
+      const params = new URLSearchParams();
+      if (query) params.set("q", query);
+      if (category && category !== "all") params.set("category", category);
+
+      const qs = params.toString();
+      window.location.href = qs ? `products.html?${qs}` : "products.html";
     });
   });
+
+  hydrateDepartmentBarAndSearch();
 
   // Hydrate footer dynamic values safely
   const yearEl = document.getElementById("footer-year");
