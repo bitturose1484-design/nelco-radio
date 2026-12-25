@@ -225,9 +225,8 @@ function renderProductDetail(product, categoryMap, settings) {
 
   const waControl = renderWhatsAppControlHtml(product, {
     id: "detail-wa-btn",
-    label: settings.whatsappNumber
-      ? "Enquire on WhatsApp"
-      : "WhatsApp Enquiry (Unavailable)",
+    label: "Enquire on WhatsApp",
+    disabledLabel: "WhatsApp (Not added yet)",
   });
 
   root.innerHTML = `
@@ -295,7 +294,7 @@ function renderProductDetail(product, categoryMap, settings) {
 
           ${
             !settings.whatsappNumber
-              ? '<p class="detail-note">WhatsApp ordering is disabled until the store owner configures a WhatsApp number in Settings.</p>'
+              ? '<p class="detail-note">WhatsApp number not added yet. Enquiry button will activate once configured.</p>'
               : '<p class="detail-note">Orders are handled via WhatsApp enquiry only. No online payment required.</p>'
           }
         </div>
@@ -490,4 +489,8 @@ async function initProductDetailPage() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", initProductDetailPage);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initProductDetailPage);
+} else {
+  initProductDetailPage();
+}

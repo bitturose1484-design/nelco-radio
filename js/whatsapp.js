@@ -110,7 +110,7 @@ export function buildWhatsAppEnquiry(
       enabled: false,
       url: "",
       message,
-      reason: "WhatsApp number not configured",
+      reason: "Not added yet",
     };
   }
 
@@ -126,7 +126,7 @@ export function buildWhatsAppEnquiry(
  * Renders a WhatsApp enquiry button or anchor element HTML string.
  * Automatically disables the control when no valid WhatsApp number is configured.
  * @param {object | null} product
- * @param {{ fullWidth?: boolean, label?: string, sizeClass?: string, quantity?: number, id?: string }} [options]
+ * @param {{ fullWidth?: boolean, label?: string, disabledLabel?: string, sizeClass?: string, quantity?: number, id?: string }} [options]
  * @returns {string}
  */
 export function renderWhatsAppControlHtml(product = null, options = {}) {
@@ -142,8 +142,9 @@ export function renderWhatsAppControlHtml(product = null, options = {}) {
   const icon = getIconSvg("whatsapp");
 
   if (!enquiry.enabled) {
-    const disabledLabel = options.label || "WhatsApp Enquiry (Unavailable)";
-    return `<button${idAttr} type="button" class="btn btn--whatsapp${sizeClass}${fullClass}" disabled aria-disabled="true" title="WhatsApp number not configured yet">${icon}<span>${disabledLabel}</span></button>`;
+    const disabledLabel =
+      options.disabledLabel || options.label || "WhatsApp (Not added yet)";
+    return `<button${idAttr} type="button" class="btn btn--whatsapp${sizeClass}${fullClass}" disabled aria-disabled="true" title="WhatsApp number not added yet">${icon}<span>${disabledLabel}</span></button>`;
   }
 
   const activeLabel = options.label || "WhatsApp Enquiry";

@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -32,19 +32,10 @@
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <div class="utility-bar" role="note" aria-label="Store utility and demo notice">
-      <div class="container utility-bar__inner">
-        <div class="utility-bar__left">
-          <span>Thana Road, Near Sona Hotel, Dumka (814101)</span>
-          <span class="utility-bar__demo">
-            <span class="badge badge--demo">DEMO MODE</span>
-            <span>Sample prices &amp; stock are labelled DEMO</span>
-          </span>
-        </div>
-        <div class="utility-bar__right">
-          <span>Currency: INR (₹)</span>
-          <span>WhatsApp Enquiries Only</span>
-        </div>
+    <div class="demo-strip" role="note" aria-label="Demo notice">
+      <div class="container demo-strip__inner">
+        <span class="badge badge--demo">Demo</span>
+        <span>Demo prices &amp; stock for preview</span>
       </div>
     </div>
 
@@ -55,8 +46,8 @@
             class="brand-logo"
             src="assets/logo/nelco-logo.svg"
             alt="Nelco Radio — Electronics &amp; Robotics"
-            width="230"
-            height="48"
+            width="220"
+            height="44"
           />
         </a>
 
@@ -76,10 +67,10 @@
               class="retail-search__input"
               type="search"
               name="q"
-              placeholder="Search Arduino, ESP32, NRF24L01, L298N, or SKU..."
+              placeholder="Search Arduino, ESP32, sensors, motors..."
             />
             <button class="retail-search__btn" type="submit">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
@@ -97,7 +88,7 @@
             aria-controls="site-nav"
             aria-label="Toggle navigation menu"
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <line x1="3" y1="6" x2="21" y2="6" />
               <line x1="3" y1="12" x2="21" y2="12" />
               <line x1="3" y1="18" x2="21" y2="18" />
@@ -129,12 +120,12 @@
             <span aria-hidden="true">/</span>
             <span aria-current="page">Catalogue</span>
           </nav>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.7rem;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem;">
             <h1 class="section-title" style="margin:0;">Electronics &amp; Robotics Catalogue</h1>
-            <span class="badge badge--demo">DEMO CATALOGUE</span>
+            <span class="badge badge--demo">Demo</span>
           </div>
           <p class="section-subtitle">
-            Filter by department, stock status, or search by part name and SKU.
+            Filter by category, stock availability, or search by part name and SKU.
           </p>
         </div>
       </section>
@@ -193,7 +184,7 @@
 
             <div>
               <div class="catalogue-topbar">
-                <span id="results-count" aria-live="polite" style="font-size:0.9rem; color:var(--text-secondary);">
+                <span id="results-count" aria-live="polite" style="font-size:0.88rem; color:var(--text-secondary);">
                   Loading products...
                 </span>
                 <div class="catalogue-topbar__sort">
@@ -216,7 +207,7 @@
               </div>
 
               <div id="pagination-bar" class="pagination-bar" hidden>
-                <p id="pagination-status" style="margin:0; color:var(--text-secondary); font-size:0.9rem;"></p>
+                <p id="pagination-status" style="margin:0; color:var(--text-secondary); font-size:0.88rem;"></p>
                 <button id="load-more-btn" class="btn btn--secondary" type="button">Load More</button>
               </div>
             </div>
@@ -238,11 +229,11 @@
             <img
               src="assets/logo/nelco-logo.svg"
               alt="Nelco Radio"
-              width="200"
-              height="42"
-              style="margin-bottom:0.75rem;"
+              width="190"
+              height="38"
+              style="margin-bottom:0.65rem;"
             />
-            <p style="color:var(--text-secondary); font-size:0.9rem; margin:0; max-width:34ch;">
+            <p style="color:var(--text-secondary); font-size:0.88rem; margin:0; max-width:34ch;">
               Your Local Hub for Electronics &amp; Robotics Components in Dumka, Jharkhand.
             </p>
           </div>
@@ -269,11 +260,11 @@
           <div>
             <h3 class="footer-heading">Store Info</h3>
             <ul class="footer-links">
-              <li id="footer-address" style="color:var(--text-secondary); font-size:0.9rem;">
+              <li id="footer-address" style="color:var(--text-secondary); font-size:0.88rem;">
                 Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India
               </li>
-              <li id="footer-phone" style="color:var(--text-muted); font-size:0.86rem;"></li>
-              <li id="footer-hours" style="color:var(--text-muted); font-size:0.86rem;"></li>
+              <li id="footer-phone" style="color:var(--text-muted); font-size:0.85rem;">Phone: Not added yet</li>
+              <li id="footer-hours" style="color:var(--text-muted); font-size:0.85rem;">Hours: Not added yet</li>
             </ul>
           </div>
         </div>

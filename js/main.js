@@ -181,4 +181,8 @@ async function initHomepage() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", initHomepage);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initHomepage);
+} else {
+  initHomepage();
+}

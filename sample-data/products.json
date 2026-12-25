@@ -217,7 +217,7 @@
     "stockQuantity": 60,
     "images": [
       {
-        "url": "assets/images/products/sensor.jpg",
+        "url": "assets/images/products/sensor-dht.jpg",
         "alt": "IR obstacle avoidance sensor module"
       }
     ],
@@ -246,7 +246,7 @@
     "stockQuantity": 3,
     "images": [
       {
-        "url": "assets/images/products/sensor.jpg",
+        "url": "assets/images/products/sensor-dht.jpg",
         "alt": "DHT11 temperature and humidity sensor module"
       }
     ],

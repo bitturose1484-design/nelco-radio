@@ -422,4 +422,8 @@ async function initCataloguePage() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", initCataloguePage);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initCataloguePage);
+} else {
+  initCataloguePage();
+}

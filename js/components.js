@@ -1,9 +1,9 @@
 /**
  * Nelco Radio — Shared UI Components & Retail Chrome Initializer
  *
- * Centralizes reusable rendering for retail product cards, delivery section visibility,
- * horizontal department quick-nav strip, header category search, mobile drawer,
- * and shop contact summary.
+ * Centralizes reusable rendering for clean retail product cards, delivery section
+ * visibility, department quick-nav strip, header search, mobile drawer, and
+ * contact card summary.
  */
 
 import { getShopConfig } from "./config.js";
@@ -16,19 +16,6 @@ import {
   getIconSvg,
 } from "./utils.js";
 import { renderWhatsAppControlHtml } from "./whatsapp.js";
-
-/**
- * Extracts a concise 1-line technical spec summary for retail product cards.
- * @param {object} product
- * @returns {string}
- */
-function getSpecsSnippet(product) {
-  if (!product.specifications || typeof product.specifications !== "object") {
-    return "";
-  }
-  const entries = Object.entries(product.specifications).slice(0, 2);
-  return entries.map(([k, v]) => `${k}: ${v}`).join(" • ");
-}
 
 /**
  * Returns the lowest bulk unit price if bulk tiers exist and discount below base price.
@@ -48,7 +35,8 @@ function getLowestBulkPrice(product) {
 }
 
 /**
- * Renders a single retail-grade product card HTML string.
+ * Renders a clean light-theme product card with large unobstructed image,
+ * clear INR price, category, stock availability, and action buttons.
  * @param {object} product
  * @param {Map<string, string>} categoryMap
  * @param {number} lowStockThreshold
@@ -67,7 +55,6 @@ export function renderProductCardHtml(product, categoryMap, lowStockThreshold = 
     ? `<span class="badge badge--demo" title="Sample demonstration price and stock">DEMO</span>`
     : "";
 
-  const specsLine = getSpecsSnippet(product);
   const lowestBulk = getLowestBulkPrice(product);
 
   return `
@@ -81,27 +68,23 @@ export function renderProductCardHtml(product, categoryMap, lowStockThreshold = 
           width="400"
           height="300"
         />
-        <span class="product-card__sku-tag">${escapeHtml(product.sku)}</span>
-        <span class="product-card__stock-pin badge ${stock.badgeClass}">${escapeHtml(stock.label)}</span>
       </a>
       <div class="product-card__body">
-        <div class="product-card__badges">
-          <span class="badge badge--category">${escapeHtml(categoryName)}</span>
+        <div class="product-card__top-meta">
+          <span class="product-card__cat">${escapeHtml(categoryName)}</span>
           ${demoBadge}
         </div>
         <h3 class="product-card__title">
           <a href="${detailUrl}">${escapeHtml(product.name)}</a>
         </h3>
-        ${
-          specsLine
-            ? `<p class="product-card__specs-line" title="${escapeHtml(specsLine)}">${escapeHtml(specsLine)}</p>`
-            : ""
-        }
-        <div class="product-card__price-box">
+        <div class="product-card__stock-row">
+          <span class="badge ${stock.badgeClass}">${escapeHtml(stock.label)}</span>
+        </div>
+        <div class="product-card__price-row">
           <span class="product-card__price">${formatINR(product.price)}</span>
           ${
             lowestBulk !== null
-              ? `<span class="product-card__bulk-hint">Bulk from ${formatINR(lowestBulk)}</span>`
+              ? `<span class="product-card__bulk-hint">Bulk ${formatINR(lowestBulk)}+</span>`
               : ""
           }
         </div>
@@ -110,6 +93,7 @@ export function renderProductCardHtml(product, categoryMap, lowStockThreshold = 
           ${renderWhatsAppControlHtml(product, {
             sizeClass: "btn--sm",
             label: "Enquire",
+            disabledLabel: "Enquire",
           })}
         </div>
       </div>
@@ -137,7 +121,7 @@ export function renderDeliverySection(sectionEl, configOverride) {
   const rulesText =
     config.deliveryRules && config.deliveryRules.trim()
       ? config.deliveryRules.trim()
-      : "Delivery rules have not been configured by the store owner yet.";
+      : "Delivery rules have not been added yet.";
 
   sectionEl.innerHTML = `
     <div class="container">
@@ -151,12 +135,13 @@ export function renderDeliverySection(sectionEl, configOverride) {
                 : ""
             }
           </div>
-          <h2 class="section-title" style="margin-top:0.25rem;">Store Pickup &amp; Delivery Terms</h2>
+          <h2 class="section-title" style="margin-top:0.2rem;">Store Pickup &amp; Delivery Terms</h2>
           <p class="section-subtitle">${escapeHtml(rulesText)}</p>
         </div>
         <div>
           ${renderWhatsAppControlHtml(null, {
             label: "Confirm on WhatsApp",
+            disabledLabel: "WhatsApp (Not added yet)",
           })}
         </div>
       </div>
@@ -175,14 +160,21 @@ async function hydrateDepartmentBarAndSearch() {
 
   try {
     const categories = await getCategories();
-    const activeCat = new URLSearchParams(window.location.search).get("category") || "all";
+    const activeCat =
+      new URLSearchParams(window.location.search).get("category") || "all";
 
     if (deptNav) {
       const links = [
-        `<a class="dept-pill${activeCat === "all" && window.location.pathname.endsWith("products.html") ? " is-active" : ""}" href="products.html">All Parts</a>`,
+        `<a class="dept-pill${
+          activeCat === "all" && window.location.pathname.endsWith("products.html")
+            ? " is-active"
+            : ""
+        }" href="products.html">All Parts</a>`,
         ...categories.map(
           (cat) => `
-          <a class="dept-pill${activeCat === cat.id ? " is-active" : ""}" href="products.html?category=${encodeURIComponent(cat.id)}">
+          <a class="dept-pill${
+            activeCat === cat.id ? " is-active" : ""
+          }" href="products.html?category=${encodeURIComponent(cat.id)}">
             ${escapeHtml(cat.name)}
           </a>
         `
@@ -210,7 +202,7 @@ async function hydrateDepartmentBarAndSearch() {
       }
     }
   } catch {
-    // Non-fatal fallback if offline
+    // Non-fatal fallback
   }
 }
 
@@ -220,7 +212,6 @@ async function hydrateDepartmentBarAndSearch() {
 export function initSharedChrome() {
   const config = getShopConfig();
 
-  // Mobile navigation drawer toggle
   const navToggle = document.getElementById("nav-toggle");
   const siteNav = document.getElementById("site-nav");
   if (navToggle && siteNav) {
@@ -246,7 +237,6 @@ export function initSharedChrome() {
     });
   }
 
-  // Header & Hero search form routing to products.html?q=...&category=...
   document.querySelectorAll("[data-search-redirect]").forEach((form) => {
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -266,7 +256,6 @@ export function initSharedChrome() {
 
   hydrateDepartmentBarAndSearch();
 
-  // Hydrate footer dynamic values safely
   const yearEl = document.getElementById("footer-year");
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
@@ -280,21 +269,21 @@ export function initSharedChrome() {
   const footerPhoneEl = document.getElementById("footer-phone");
   if (footerPhoneEl) {
     footerPhoneEl.textContent = config.phone
-      ? config.phone
-      : "Phone: Not configured yet";
+      ? `Phone: ${config.phone}`
+      : "Phone: Not added yet";
   }
 
   const footerHoursEl = document.getElementById("footer-hours");
   if (footerHoursEl) {
     footerHoursEl.textContent = config.openingHours
-      ? config.openingHours
-      : "Hours: Not configured yet";
+      ? `Hours: ${config.openingHours}`
+      : "Hours: Not added yet";
   }
 }
 
 /**
- * Renders contact summary controls (Call, WhatsApp, Directions, Hours).
- * Disables buttons and displays clear placeholders when contact info is missing.
+ * Renders store contact summary controls (Address, Hours, Phone, WhatsApp, Directions).
+ * Shows "Not added yet" and disables Call/WhatsApp buttons when numbers are missing.
  * @param {HTMLElement | null} containerEl
  * @param {object} [configOverride]
  */
@@ -302,17 +291,19 @@ export function renderShopContactSummary(containerEl, configOverride) {
   if (!containerEl) return;
   const config = configOverride || getShopConfig();
   const hasPhone = Boolean(config.phone && config.phone.trim());
+  const hasWhatsApp = Boolean(
+    config.whatsappNumber && config.whatsappNumber.trim()
+  );
   const hasHours = Boolean(config.openingHours && config.openingHours.trim());
   const cleanTel = hasPhone ? config.phone.replace(/[^\d+]/g, "") : "";
 
   const callControl = hasPhone
     ? `<a class="btn btn--secondary" href="tel:${escapeHtml(cleanTel)}">${getIconSvg("phone")}<span>Call ${escapeHtml(config.phone)}</span></a>`
-    : `<button type="button" class="btn btn--secondary" disabled aria-disabled="true" title="Shop phone number not configured yet">${getIconSvg("phone")}<span>Call (Not Configured)</span></button>`;
+    : `<button type="button" class="btn btn--secondary" disabled aria-disabled="true" title="Phone number not added yet">${getIconSvg("phone")}<span>Call (Not added yet)</span></button>`;
 
   const waControl = renderWhatsAppControlHtml(null, {
-    label: config.whatsappNumber
-      ? "Chat on WhatsApp"
-      : "WhatsApp (Not Configured)",
+    label: "WhatsApp",
+    disabledLabel: "WhatsApp (Not added yet)",
   });
 
   containerEl.innerHTML = `
@@ -320,19 +311,8 @@ export function renderShopContactSummary(containerEl, configOverride) {
       <div class="info-row">
         <span class="info-row__icon">${getIconSvg("mapPin")}</span>
         <div>
-          <div class="info-row__label">Store Address</div>
-          <div class="info-row__value">${escapeHtml(config.shopName)}<br>${escapeHtml(config.address)}</div>
-        </div>
-      </div>
-      <div class="info-row">
-        <span class="info-row__icon">${getIconSvg("phone")}</span>
-        <div>
-          <div class="info-row__label">Phone Number</div>
-          <div class="info-row__value">${
-            hasPhone
-              ? escapeHtml(config.phone)
-              : '<span class="info-row__placeholder">Not configured yet (owner will add in Admin Panel)</span>'
-          }</div>
+          <div class="info-row__label">Address</div>
+          <div class="info-row__value"><strong>${escapeHtml(config.shopName)}</strong><br>${escapeHtml(config.address)}</div>
         </div>
       </div>
       <div class="info-row">
@@ -342,15 +322,37 @@ export function renderShopContactSummary(containerEl, configOverride) {
           <div class="info-row__value">${
             hasHours
               ? escapeHtml(config.openingHours)
-              : '<span class="info-row__placeholder">Opening hours not configured yet</span>'
+              : '<span class="info-row__placeholder">Not added yet</span>'
+          }</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="info-row__icon">${getIconSvg("phone")}</span>
+        <div>
+          <div class="info-row__label">Phone</div>
+          <div class="info-row__value">${
+            hasPhone
+              ? escapeHtml(config.phone)
+              : '<span class="info-row__placeholder">Not added yet</span>'
+          }</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="info-row__icon" style="color:var(--whatsapp-green);">${getIconSvg("whatsapp")}</span>
+        <div>
+          <div class="info-row__label">WhatsApp</div>
+          <div class="info-row__value">${
+            hasWhatsApp
+              ? escapeHtml(config.whatsappNumber)
+              : '<span class="info-row__placeholder">Not added yet</span>'
           }</div>
         </div>
       </div>
     </div>
-    <div class="hero-actions" style="margin-top:1.25rem; margin-bottom:0;">
+    <div class="hero-actions" style="margin-top:1.15rem;">
       <a class="btn btn--primary" href="${escapeHtml(config.mapsLink)}" target="_blank" rel="noopener noreferrer">
         ${getIconSvg("mapPin")}
-        <span>Get Directions</span>
+        <span>Directions</span>
       </a>
       ${callControl}
       ${waControl}
