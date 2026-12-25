@@ -1,9 +1,10 @@
 /**
  * Nelco Radio — Shared UI Components & Storefront Chrome
  *
- * Centralizes reusable rendering for minimal clickable product cards,
- * delivery section (Contact page only), header search & mobile menu,
- * verified store contact summary (hiding unavailable fields), and config hydration.
+ * Centralizes reusable rendering for premium product cards (image, SKU, title,
+ * INR price + Demo/real marker, derived stock status, details cue, optional Featured badge),
+ * delivery section (Contact only), header search & mobile menu, verified store contact
+ * summary, footer categories/directions hydration, and config text hydration.
  */
 
 import { getShopConfig } from "./config.js";
@@ -20,14 +21,15 @@ import {
 import { renderWhatsAppControlHtml } from "./whatsapp.js";
 
 /**
- * Renders a minimal, fully clickable product card containing ONLY:
- * 1. Product image (or "Photo coming soon" placeholder)
- * 2. Product name (clamped to 2 lines)
- * 3. Price with a small "Demo" label
- * 4. Derived stock status ("In Stock" / "Out of Stock")
+ * Renders a clickable product card displaying:
+ * - Product image (or "Photo coming soon" placeholder) & optional "Featured" badge
+ * - Monospace SKU
+ * - Product name (clamped to 2 lines)
+ * - Price with Demo badge (when in demo mode)
+ * - Quantity-derived stock badge & "Details" affordance
  *
  * @param {object} product
- * @param {{ eager?: boolean }} [options]
+ * @param {{ eager?: boolean, showFeaturedBadge?: boolean }} [options]
  * @returns {string}
  */
 export function renderProductCardHtml(product, options = {}) {
@@ -39,6 +41,11 @@ export function renderProductCardHtml(product, options = {}) {
       : null;
 
   const loadingMode = options.eager ? "eager" : "lazy";
+  const featuredTag =
+    options.showFeaturedBadge && product.featured
+      ? `<span class="product-card__featured-badge">Featured</span>`
+      : "";
+
   const mediaContent = primaryImage
     ? `<img
         src="${escapeHtml(primaryImage.url)}"
@@ -60,16 +67,19 @@ export function renderProductCardHtml(product, options = {}) {
   return `
     <a class="product-card" href="${detailUrl}" data-sku="${escapeHtml(product.sku)}">
       <div class="product-card__media">
+        ${featuredTag}
         ${mediaContent}
       </div>
       <div class="product-card__body">
+        <span class="product-card__sku">${escapeHtml(product.sku)}</span>
         <h3 class="product-card__title">${escapeHtml(product.name)}</h3>
         <div class="product-card__price-row">
           <span class="product-card__price">${escapeHtml(priceText)}</span>
           ${demoTag}
         </div>
-        <div class="product-card__stock-row">
+        <div class="product-card__footer">
           <span class="stock-badge ${stock.badgeClass}">${escapeHtml(stock.label)}</span>
+          <span class="product-card__cta" aria-hidden="true">Details &rarr;</span>
         </div>
       </div>
     </a>
@@ -80,13 +90,19 @@ export function renderProductCardHtml(product, options = {}) {
  * Renders a list of product cards into a grid container and binds image fallbacks.
  * @param {HTMLElement | null} gridEl
  * @param {Array<object>} products
- * @param {{ eagerCount?: number }} [options]
+ * @param {{ eagerCount?: number, showFeaturedBadge?: boolean }} [options]
  */
 export function renderProductGrid(gridEl, products, options = {}) {
   if (!gridEl) return;
   const eagerCount = Number.isInteger(options.eagerCount) ? options.eagerCount : 0;
+  const showFeaturedBadge = Boolean(options.showFeaturedBadge);
   gridEl.innerHTML = products
-    .map((p, idx) => renderProductCardHtml(p, { eager: idx < eagerCount }))
+    .map((p, idx) =>
+      renderProductCardHtml(p, {
+        eager: idx < eagerCount,
+        showFeaturedBadge,
+      })
+    )
     .join("");
   attachImageFallbacks(gridEl);
 }
@@ -141,11 +157,12 @@ export function renderDeliverySection(sectionEl, configOverride) {
 }
 
 /**
- * Populates the header search category dropdown and keeps search inputs in sync with URL.
+ * Populates shared category controls (header dropdown + footer category links) in one deduped fetch.
  */
-async function hydrateHeaderSearch() {
+async function hydrateSharedCategories() {
   const headerCatSelect = document.getElementById("header-search-category");
   const headerInput = document.getElementById("header-search-input");
+  const footerCatList = document.getElementById("footer-categories-list");
 
   const currentParams = new URLSearchParams(window.location.search);
   const urlQ = currentParams.get("q");
@@ -155,28 +172,42 @@ async function hydrateHeaderSearch() {
     headerInput.value = urlQ;
   }
 
-  if (!headerCatSelect) return;
+  if (!headerCatSelect && !footerCatList) return;
 
   try {
     const categories = await getCategories();
-    headerCatSelect.innerHTML = [
-      `<option value="all">All Categories</option>`,
-      ...categories.map(
-        (cat) =>
-          `<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</option>`
-      ),
-    ].join("");
 
-    if (urlCat && categories.some((c) => c.id === urlCat)) {
-      headerCatSelect.value = urlCat;
+    if (headerCatSelect) {
+      headerCatSelect.innerHTML = [
+        `<option value="all">All Categories</option>`,
+        ...categories.map(
+          (cat) =>
+            `<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</option>`
+        ),
+      ].join("");
+
+      if (urlCat && categories.some((c) => c.id === urlCat)) {
+        headerCatSelect.value = urlCat;
+      }
+    }
+
+    if (footerCatList) {
+      footerCatList.innerHTML = categories
+        .map(
+          (cat) =>
+            `<li><a href="products.html?category=${encodeURIComponent(
+              cat.id
+            )}">${escapeHtml(cat.name)}</a></li>`
+        )
+        .join("");
     }
   } catch {
-    // Keep default "All Categories" option if fetch fails
+    // Keep existing fallback markup if fetch fails
   }
 }
 
 /**
- * Initializes shared navigation toggle, header search redirect, and config-driven chrome text.
+ * Initializes shared navigation toggle, header search redirect, footer links, and config-driven chrome text.
  */
 export function initSharedChrome() {
   const config = getShopConfig();
@@ -225,7 +256,7 @@ export function initSharedChrome() {
     });
   });
 
-  hydrateHeaderSearch();
+  hydrateSharedCategories();
 
   // Hydrate store details across shared elements from js/config.js
   document.querySelectorAll("[data-config-text]").forEach((el) => {
@@ -234,6 +265,11 @@ export function initSharedChrome() {
       el.textContent = String(config[key]);
     }
   });
+
+  const footerDirectionsEl = document.getElementById("footer-directions");
+  if (footerDirectionsEl && config.mapsLink) {
+    footerDirectionsEl.setAttribute("href", config.mapsLink);
+  }
 
   const yearEl = document.getElementById("footer-year");
   if (yearEl) {

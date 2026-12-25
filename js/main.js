@@ -1,14 +1,15 @@
 /**
- * Nelco Radio — Home Page Controller (Stage 1)
+ * Nelco Radio — Home Page Controller
  *
- * Renders the Homepage sections in clean order:
+ * Renders the transformed Homepage sections:
  * 1. Header & integrated Search
- * 2. Compact Hero section
- * 3. Category grid (enabled categories, clickable)
- * 4. Four Featured Products (published & with valid images only)
- * 5. Four New Arrivals (ordered by publishedAt, valid images only, non-overlapping)
- * 6. Compact Address & Verified Contact block
- * 7. Footer
+ * 2. Cinematic Hero section (Browse Catalogue + Explore Categories)
+ * 3. Category Showcase (matched category imagery where available + vector fallback)
+ * 4. Four Featured Products (published & image-backed, SKU + Featured badge)
+ * 5. Four New Arrivals (ordered by publishedAt, image-backed, non-overlapping)
+ * 6. Why Nelco Radio (verified store information)
+ * 7. Store Address & Verified Contact block
+ * 8. Footer
  */
 
 import {
@@ -21,9 +22,9 @@ import {
   renderProductGrid,
   renderShopContactSummary,
 } from "./components.js";
-import { escapeHtml, getIconSvg } from "./utils.js";
+import { attachImageFallbacks, escapeHtml, getIconSvg } from "./utils.js";
 
-// Pre-start data fetches immediately while DOM finishes parsing
+// Pre-start deduped data fetches immediately while DOM finishes parsing
 const initialDataPromise = Promise.all([
   getCategories(),
   getPublishedProducts(),
@@ -46,9 +47,15 @@ function renderCategories(categories, products) {
   grid.innerHTML = categories
     .map((cat) => {
       const count = counts.get(cat.id) || 0;
+      const visualHtml = cat.image
+        ? `<div class="category-card__thumb">
+            <img src="${escapeHtml(cat.image)}" alt="${escapeHtml(cat.name)}" width="96" height="96" loading="lazy" decoding="async" data-photo-fallback />
+          </div>`
+        : `<span class="category-card__icon">${getIconSvg(cat.icon)}</span>`;
+
       return `
         <a class="category-card" href="products.html?category=${encodeURIComponent(cat.id)}">
-          <span class="category-card__icon">${getIconSvg(cat.icon)}</span>
+          ${visualHtml}
           <div class="category-card__body">
             <h3 class="category-card__name">${escapeHtml(cat.name)}</h3>
             <p class="category-card__count">${count} ${count === 1 ? "item" : "items"}</p>
@@ -57,6 +64,8 @@ function renderCategories(categories, products) {
       `;
     })
     .join("");
+
+  attachImageFallbacks(grid);
 }
 
 function hasValidImage(product) {
@@ -72,7 +81,7 @@ function renderFeaturedAndArrivals(products) {
   const featuredGrid = document.getElementById("featured-products-grid");
   const arrivalsGrid = document.getElementById("new-arrivals-grid");
 
-  // Homepage Sections 5.1: only published products with valid product images qualify
+  // Homepage Featured & New Arrivals strictly show published items with verified photos
   const imageBacked = products.filter(
     (p) => p.status === "published" && hasValidImage(p)
   );
@@ -86,7 +95,10 @@ function renderFeaturedAndArrivals(products) {
     if (!featuredFour.length) {
       featuredGrid.innerHTML = `<div class="state-box state-box--full"><p class="state-box__text">No featured products with verified photos are available yet.</p></div>`;
     } else {
-      renderProductGrid(featuredGrid, featuredFour, { eagerCount: 4 });
+      renderProductGrid(featuredGrid, featuredFour, {
+        eagerCount: 4,
+        showFeaturedBadge: true,
+      });
     }
   }
 
@@ -106,20 +118,25 @@ function renderFeaturedAndArrivals(products) {
     if (!arrivalsFour.length) {
       arrivalsGrid.innerHTML = `<div class="state-box state-box--full"><p class="state-box__text">No newly arrived products with verified photos are available yet.</p></div>`;
     } else {
-      renderProductGrid(arrivalsGrid, arrivalsFour);
+      renderProductGrid(arrivalsGrid, arrivalsFour, {
+        showFeaturedBadge: false,
+      });
     }
   }
 }
 
-async function loadHomepageSections(usePrefetched = true) {
+async function loadHomepageSections(forceRefresh = false) {
   const featuredGrid = document.getElementById("featured-products-grid");
   const arrivalsGrid = document.getElementById("new-arrivals-grid");
   const categoriesGrid = document.getElementById("home-categories-grid");
 
   try {
-    const [categories, products] = usePrefetched
+    const [categories, products] = !forceRefresh
       ? await initialDataPromise
-      : await Promise.all([getCategories(), getPublishedProducts()]);
+      : await Promise.all([
+          getCategories(true),
+          getPublishedProducts(true),
+        ]);
 
     renderCategories(categories, products);
     renderFeaturedAndArrivals(products);
@@ -139,7 +156,7 @@ async function loadHomepageSections(usePrefetched = true) {
     if (arrivalsGrid) arrivalsGrid.innerHTML = errorHtml;
 
     document.querySelectorAll("[data-home-retry]").forEach((btn) => {
-      btn.addEventListener("click", () => loadHomepageSections(false), {
+      btn.addEventListener("click", () => loadHomepageSections(true), {
         once: true,
       });
     });
@@ -156,7 +173,7 @@ function initHomepage() {
     { compact: true }
   );
 
-  loadHomepageSections(true);
+  loadHomepageSections(false);
 }
 
 if (document.readyState === "loading") {

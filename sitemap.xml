@@ -1,23 +1,99 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Production Checklist:
-  Replace https://REPLACE-WITH-YOUR-DOMAIN with your verified production domain
-  (for example, your Firebase Hosting or custom domain URL) before Phase 5 deployment.
--->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://REPLACE-WITH-YOUR-DOMAIN/index.html</loc>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://REPLACE-WITH-YOUR-DOMAIN/products.html</loc>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/products.html</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://REPLACE-WITH-YOUR-DOMAIN/contact.html</loc>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/contact.html</loc>
     <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <!-- Published Products (Draft / Unpublished SKUs strictly excluded) -->
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-ARD-UNO-R3</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-ESP32-DEVKIT</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-ESP8266-NODEMCU</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-ARD-NANO-V3</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-NRF24L01-STD</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-BT-HC05</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-SEN-HCSR04</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-SEN-IR-OBST</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-SEN-DHT11</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-MOT-BO-65MM</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-MOT-SG90</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-BAT-18650-KIT</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-PWR-TP4056-TC</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-DRV-L298N</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-ROB-2WD-KIT</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nelco-radio.bitturose1484.workers.dev/product.html?id=NR-ACC-BB830-KIT</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
 </urlset>

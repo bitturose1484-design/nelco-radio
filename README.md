@@ -61,11 +61,9 @@ python3 -m http.server 8080
 
 Open `http://localhost:8080` in your browser.
 
-## 5. Production SEO Replacement Checklist (Before Phase 5 Deployment)
+## 5. SEO & Live Deployment Configuration
 
-No production domain has been configured yet. Before deploying live:
-1. Replace `https://REPLACE-WITH-YOUR-DOMAIN` in `sitemap.xml` with your verified HTTPS domain (e.g. Firebase Hosting or custom domain).
-2. Add `<link rel="canonical" href="https://<your-domain>/<page>.html" />` in each HTML `<head>` and update `<meta property="og:image" content="https://<your-domain>/assets/images/og-share.jpg" />`.
+Canonical tags, Open Graph tags, JSON-LD structured data, and `sitemap.xml` are synchronized to the verified deployment URL (`https://nelco-radio.bitturose1484.workers.dev`) set in `js/config.js`. If moving to Firebase Hosting or a custom domain in Stage 5, update `siteUrl` in `js/config.js`, canonical/OG URLs in HTML `<head>`, JSON-LD `url`, and `sitemap.xml` together.
 
 ## 6. GitHub Repository Status & Workflow
 

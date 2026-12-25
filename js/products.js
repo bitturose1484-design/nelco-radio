@@ -103,9 +103,10 @@ function getFilteredProducts() {
 
   const filtered = state.allProducts.filter((product) => {
     if (searchLower) {
-      const nameMatch = product.name.toLowerCase().includes(searchLower);
-      const skuMatch = product.sku.toLowerCase().includes(searchLower);
-      if (!nameMatch && !skuMatch) return false;
+      const textSource =
+        product.searchText ||
+        `${product.name} ${product.sku} ${product.description || ""}`.toLowerCase();
+      if (!textSource.includes(searchLower)) return false;
     }
 
     if (
@@ -381,7 +382,9 @@ function renderCatalogue() {
     const newSlice = visible.slice(state.renderedSkus.length);
     const fragmentHost = document.createElement("div");
     fragmentHost.innerHTML = newSlice
-      .map((p) => renderProductCardHtml(p, { eager: false }))
+      .map((p) =>
+        renderProductCardHtml(p, { eager: false, showFeaturedBadge: true })
+      )
       .join("");
     attachImageFallbacks(fragmentHost);
     const frag = document.createDocumentFragment();
@@ -390,7 +393,10 @@ function renderCatalogue() {
     }
     gridEl.appendChild(frag);
   } else {
-    renderProductGrid(gridEl, visible, { eagerCount: 4 });
+    renderProductGrid(gridEl, visible, {
+      eagerCount: 4,
+      showFeaturedBadge: true,
+    });
   }
   state.renderedSkus = visible.map((p) => p.sku);
 
@@ -608,14 +614,17 @@ function bindFilterControls() {
   window.addEventListener("pagehide", saveScrollSnapshot);
 }
 
-async function loadCatalogueData(usePrefetched = true) {
+async function loadCatalogueData(forceRefresh = false) {
   const gridEl = document.getElementById("catalogue-grid");
   const categorySelect = document.getElementById("filter-category");
 
   try {
-    const [categories, products] = usePrefetched
+    const [categories, products] = !forceRefresh
       ? await initialDataPromise
-      : await Promise.all([getCategories(), getPublishedProducts()]);
+      : await Promise.all([
+          getCategories(true),
+          getPublishedProducts(true),
+        ]);
 
     state.categories = categories;
     state.categoryMap = new Map(categories.map((c) => [c.id, c.name]));
@@ -671,7 +680,7 @@ async function loadCatalogueData(usePrefetched = true) {
       `;
       const retryBtn = document.getElementById("catalogue-retry-btn");
       if (retryBtn) {
-        retryBtn.addEventListener("click", () => loadCatalogueData(false), {
+        retryBtn.addEventListener("click", () => loadCatalogueData(true), {
           once: true,
         });
       }
@@ -687,7 +696,7 @@ async function initCataloguePage() {
 
   readFiltersFromUrl();
   bindFilterControls();
-  await loadCatalogueData(true);
+  await loadCatalogueData(false);
 }
 
 if (document.readyState === "loading") {

@@ -89,6 +89,28 @@ export function buildProductUrl(sku) {
 }
 
 /**
+ * Validates whether a product or category image path/URL is safe for rendering.
+ * Allows HTTPS URLs or relative assets/ paths; rejects unsafe schemes (javascript:, data:, http:).
+ * @param {unknown} rawUrl
+ * @returns {boolean}
+ */
+export function isSafeImageUrl(rawUrl) {
+  if (typeof rawUrl !== "string") return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed || /\s/.test(trimmed)) return false;
+  if (trimmed.startsWith("assets/")) return true;
+  if (trimmed.startsWith("https://")) {
+    try {
+      const parsed = new URL(trimmed);
+      return parsed.protocol === "https:" && Boolean(parsed.hostname);
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+/**
  * Validates a raw stock quantity. Returns non-negative integer or null if invalid.
  * @param {unknown} rawQty
  * @returns {number | null}

@@ -1,25 +1,26 @@
 /**
- * Nelco Radio — Data Service (Phase 1: Local JSON Demo Data)
+ * Nelco Radio — Data Service (Local JSON Demo Mode; Firebase-ready for Stage 4)
  *
- * Loads and strictly validates categories, demo products, and demo announcements
- * from local JSON files. Enforces SKU uniqueness, field validation, and public
- * visibility rules without fabricating invalid prices or stock.
+ * Loads and validates categories, demo products, and preserved announcements
+ * with in-flight Promise deduplication to prevent duplicate network requests,
+ * strict SKU/bulk-tier/image-URL validation, and precomputed searchable text.
  */
 
 import { getShopConfig } from "./config.js";
 import {
+  isSafeImageUrl,
   isValidSku,
   normalizeSku,
   parseValidPrice,
   parseValidQuantity,
 } from "./utils.js";
 
-let categoriesCache = null;
-let productsCache = null;
-let announcementsCache = null;
+let categoriesPromise = null;
+let productsPromise = null;
+let announcementsPromise = null;
 
 async function fetchJson(path) {
-  const response = await fetch(path, { cache: "no-store" });
+  const response = await fetch(path, { cache: "default" });
   if (!response.ok) {
     throw new Error(`Failed to load ${path} (HTTP ${response.status})`);
   }
@@ -27,7 +28,7 @@ async function fetchJson(path) {
 }
 
 /**
- * Validates and normalizes bulk pricing tiers per Section 9.4:
+ * Validates and normalizes bulk pricing tiers per Section 9:
  * - Minimum quantities must be unique integers greater than 1.
  * - Unit prices must be strictly greater than zero.
  * - Higher quantity tiers must never exceed lower tier unit prices (or base price).
@@ -121,8 +122,7 @@ export function validateProductRecord(item, validCategoryIds, seenSkus) {
           (img) =>
             img &&
             typeof img === "object" &&
-            typeof img.url === "string" &&
-            img.url.trim().length > 0
+            isSafeImageUrl(img.url)
         )
         .map((img) => ({
           url: img.url.trim(),
@@ -136,6 +136,7 @@ export function validateProductRecord(item, validCategoryIds, seenSkus) {
     : [];
 
   const specifications = {};
+  const specTextParts = [];
   if (
     item.specifications &&
     typeof item.specifications === "object" &&
@@ -146,6 +147,7 @@ export function validateProductRecord(item, validCategoryIds, seenSkus) {
       const val = v === null || v === undefined ? "" : String(v).trim();
       if (key && val) {
         specifications[key] = val;
+        specTextParts.push(`${key} ${val}`);
       }
     }
   }
@@ -155,6 +157,10 @@ export function validateProductRecord(item, validCategoryIds, seenSkus) {
   const updatedMs = Date.parse(item.updatedAt);
   const publishedMs = Date.parse(item.publishedAt);
   const status = item.status === "published" ? "published" : "draft";
+
+  const searchText = [name, sku, description, ...specTextParts]
+    .join(" ")
+    .toLowerCase();
 
   return {
     name,
@@ -174,65 +180,82 @@ export function validateProductRecord(item, validCategoryIds, seenSkus) {
       status === "published" && Number.isFinite(publishedMs)
         ? item.publishedAt
         : null,
+    searchText,
     isDemo: true,
   };
 }
 
 /**
- * Loads and validates all enabled public categories.
+ * Loads and validates all enabled public categories (deduplicates concurrent requests).
+ * @param {boolean} [forceRefresh]
  * @returns {Promise<Array<object>>}
  */
-export async function getCategories() {
-  if (!categoriesCache) {
-    const data = await fetchJson("sample-data/categories.json");
-    if (!Array.isArray(data)) {
-      throw new Error("Invalid categories data format.");
-    }
-    categoriesCache = data
-      .filter(
-        (cat) =>
-          cat &&
-          typeof cat.id === "string" &&
-          cat.id.trim() &&
-          typeof cat.name === "string" &&
-          cat.name.trim() &&
-          cat.enabled === true
-      )
-      .map((cat) => ({
-        id: cat.id.trim(),
-        name: cat.name.trim(),
-        description:
-          typeof cat.description === "string" ? cat.description.trim() : "",
-        order: Number.isFinite(Number(cat.order)) ? Number(cat.order) : 999,
-        enabled: true,
-        icon: typeof cat.icon === "string" ? cat.icon.trim() : "layers",
-      }))
-      .sort((a, b) => a.order - b.order);
+export async function getCategories(forceRefresh = false) {
+  if (!categoriesPromise || forceRefresh) {
+    categoriesPromise = fetchJson("sample-data/categories.json")
+      .then((data) => {
+        if (!Array.isArray(data)) {
+          throw new Error("Invalid categories data format.");
+        }
+        return data
+          .filter(
+            (cat) =>
+              cat &&
+              typeof cat.id === "string" &&
+              cat.id.trim() &&
+              typeof cat.name === "string" &&
+              cat.name.trim() &&
+              cat.enabled === true
+          )
+          .map((cat) => ({
+            id: cat.id.trim(),
+            name: cat.name.trim(),
+            description:
+              typeof cat.description === "string" ? cat.description.trim() : "",
+            order: Number.isFinite(Number(cat.order)) ? Number(cat.order) : 999,
+            enabled: true,
+            icon: typeof cat.icon === "string" ? cat.icon.trim() : "layers",
+            image: isSafeImageUrl(cat.image) ? cat.image.trim() : "",
+          }))
+          .sort((a, b) => a.order - b.order);
+      })
+      .catch((err) => {
+        categoriesPromise = null;
+        throw err;
+      });
   }
-  return categoriesCache;
+  return categoriesPromise;
 }
 
 /**
- * Loads published products from local JSON demo data with strict schema validation.
+ * Loads published products from local JSON demo data with in-flight deduplication
+ * and strict field validation.
+ * @param {boolean} [forceRefresh]
  * @returns {Promise<Array<object>>}
  */
-export async function getPublishedProducts() {
-  if (!productsCache) {
-    const [categories, rawProducts] = await Promise.all([
-      getCategories(),
+export async function getPublishedProducts(forceRefresh = false) {
+  if (!productsPromise || forceRefresh) {
+    productsPromise = Promise.all([
+      getCategories(forceRefresh),
       fetchJson("sample-data/products.json"),
-    ]);
-    if (!Array.isArray(rawProducts)) {
-      throw new Error("Invalid products data format.");
-    }
-    const validCatIds = new Set(categories.map((c) => c.id));
-    const seenSkus = new Set();
+    ])
+      .then(([categories, rawProducts]) => {
+        if (!Array.isArray(rawProducts)) {
+          throw new Error("Invalid products data format.");
+        }
+        const validCatIds = new Set(categories.map((c) => c.id));
+        const seenSkus = new Set();
 
-    productsCache = rawProducts
-      .map((item) => validateProductRecord(item, validCatIds, seenSkus))
-      .filter((product) => product && product.status === "published");
+        return rawProducts
+          .map((item) => validateProductRecord(item, validCatIds, seenSkus))
+          .filter((product) => product && product.status === "published");
+      })
+      .catch((err) => {
+        productsPromise = null;
+        throw err;
+      });
   }
-  return productsCache;
+  return productsPromise;
 }
 
 /**
@@ -251,32 +274,38 @@ export async function getPublishedProductBySku(rawSku) {
 }
 
 /**
- * Preserved for Phase 2+ compatibility. Active announcements are not displayed on Home in Phase 1.
+ * Preserved for data continuity (not displayed publicly in current storefront stages).
  * @returns {Promise<Array<object>>}
  */
 export async function getActiveAnnouncements() {
-  if (!announcementsCache) {
-    const data = await fetchJson("sample-data/announcements.json");
-    if (!Array.isArray(data)) {
-      throw new Error("Invalid announcements data format.");
-    }
-    const now = Date.now();
-    announcementsCache = data.filter((item) => {
-      if (!item || item.active !== true || item.published !== true) {
-        return false;
-      }
-      if (item.startAt) {
-        const startMs = Date.parse(item.startAt);
-        if (Number.isFinite(startMs) && now < startMs) return false;
-      }
-      if (item.endAt) {
-        const endMs = Date.parse(item.endAt);
-        if (Number.isFinite(endMs) && now > endMs) return false;
-      }
-      return true;
-    });
+  if (!announcementsPromise) {
+    announcementsPromise = fetchJson("sample-data/announcements.json")
+      .then((data) => {
+        if (!Array.isArray(data)) {
+          throw new Error("Invalid announcements data format.");
+        }
+        const now = Date.now();
+        return data.filter((item) => {
+          if (!item || item.active !== true || item.published !== true) {
+            return false;
+          }
+          if (item.startAt) {
+            const startMs = Date.parse(item.startAt);
+            if (Number.isFinite(startMs) && now < startMs) return false;
+          }
+          if (item.endAt) {
+            const endMs = Date.parse(item.endAt);
+            if (Number.isFinite(endMs) && now > endMs) return false;
+          }
+          return true;
+        });
+      })
+      .catch((err) => {
+        announcementsPromise = null;
+        throw err;
+      });
   }
-  return announcementsCache;
+  return announcementsPromise;
 }
 
 /**

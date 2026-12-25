@@ -40,12 +40,15 @@ export const DEFAULT_SHOP_CONFIG = Object.freeze({
   currencyCode: "INR",
   currencySymbol: "₹",
 
+  // Canonical production deployment base URL (without trailing slash).
+  siteUrl: "https://nelco-radio.bitturose1484.workers.dev",
+
   // Brand assets.
   logoUrl: "assets/logo/nelco-logo.svg",
   markUrl: "assets/logo/nelco-mark.svg",
   ogImageUrl: "assets/images/og-share.jpg",
 
-  // Phase 1 runs exclusively on local JSON demo data (no Firebase connection).
+  // Phase 1/Stage 1–3 runs on local JSON demo data (Stage 4 connects Firebase).
   dataMode: "demo",
 });
 

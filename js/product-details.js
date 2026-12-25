@@ -10,7 +10,6 @@
 import {
   getCategories,
   getPublicSettings,
-  getPublishedProductBySku,
   getPublishedProducts,
 } from "./data-service.js";
 import { initSharedChrome, renderProductGrid } from "./components.js";
@@ -97,9 +96,20 @@ function resolveTierForQuantity(product, quantity) {
   };
 }
 
-function injectProductStructuredData(product, categoryName, stock) {
+function resolveAbsoluteUrl(relativePath, settings) {
+  const base = (settings?.siteUrl || "").replace(/\/$/, "");
+  if (base) return `${base}/${relativePath.replace(/^\//, "")}`;
+  return relativePath;
+}
+
+function injectProductStructuredData(product, categoryName, stock, settings) {
   const existing = document.getElementById("product-json-ld");
   if (existing) existing.remove();
+
+  const canonicalUrl = resolveAbsoluteUrl(
+    `product.html?id=${encodeURIComponent(product.sku)}`,
+    settings
+  );
 
   const schema = {
     "@context": "https://schema.org",
@@ -111,7 +121,11 @@ function injectProductStructuredData(product, categoryName, stock) {
   };
 
   if (Array.isArray(product.images) && product.images.length > 0) {
-    schema.image = product.images.map((img) => img.url);
+    schema.image = product.images.map((img) =>
+      img.url.startsWith("https://")
+        ? img.url
+        : resolveAbsoluteUrl(img.url, settings)
+    );
   }
 
   if (product.price !== null) {
@@ -122,7 +136,7 @@ function injectProductStructuredData(product, categoryName, stock) {
       availability: stock.inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
-      url: getCanonicalProductLink(product.sku),
+      url: canonicalUrl,
     };
   }
 
@@ -143,16 +157,31 @@ function renderProductDetail(product, categoryMap, settings) {
   const hasPrice = product.price !== null;
   const pageTitle = `${product.name} (${product.sku}) | ${settings.shopName}`;
   const pageDesc = (product.description || product.name).slice(0, 155);
+  const canonicalUrl = resolveAbsoluteUrl(
+    `product.html?id=${encodeURIComponent(product.sku)}`,
+    settings
+  );
 
   document.title = pageTitle;
   const metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc) metaDesc.setAttribute("content", pageDesc);
+  const canonicalEl = document.querySelector('link[rel="canonical"]');
+  if (canonicalEl) canonicalEl.setAttribute("href", canonicalUrl);
   const ogTitle = document.querySelector('meta[property="og:title"]');
   if (ogTitle) ogTitle.setAttribute("content", pageTitle);
   const ogDesc = document.querySelector('meta[property="og:description"]');
   if (ogDesc) ogDesc.setAttribute("content", pageDesc);
+  const ogUrl = document.querySelector('meta[property="og:url"]');
+  if (ogUrl) ogUrl.setAttribute("content", canonicalUrl);
+  const ogImage = document.querySelector('meta[property="og:image"]');
+  if (ogImage && images.length > 0) {
+    const imgUrl = images[0].url.startsWith("https://")
+      ? images[0].url
+      : resolveAbsoluteUrl(images[0].url, settings);
+    ogImage.setAttribute("content", imgUrl);
+  }
 
-  injectProductStructuredData(product, categoryName, stock);
+  injectProductStructuredData(product, categoryName, stock, settings);
 
   const specsEntries =
     product.specifications && typeof product.specifications === "object"
@@ -498,13 +527,14 @@ function renderRelatedProducts(currentProduct, allProducts) {
   renderProductGrid(grid, related);
 }
 
-async function loadProductDetail(normalizedSku, settings) {
+async function loadProductDetail(normalizedSku, settings, forceRefresh = false) {
   try {
-    const [categories, product, allProducts] = await Promise.all([
-      getCategories(),
-      getPublishedProductBySku(normalizedSku),
-      getPublishedProducts(),
+    const [categories, allProducts] = await Promise.all([
+      getCategories(forceRefresh),
+      getPublishedProducts(forceRefresh),
     ]);
+    const product =
+      allProducts.find((item) => item.sku === normalizedSku) || null;
 
     if (!product) {
       renderErrorState(
@@ -524,7 +554,7 @@ async function loadProductDetail(normalizedSku, settings) {
       "An error occurred while retrieving product details. Please try again.",
       {
         allowRetry: true,
-        onRetry: () => loadProductDetail(normalizedSku, settings),
+        onRetry: () => loadProductDetail(normalizedSku, settings, true),
       }
     );
   }
