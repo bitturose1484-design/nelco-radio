@@ -1,11 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 44" width="220" height="44" role="img" aria-label="Nelco Radio Logo">
-  <!-- Clean brand monogram: Blue rounded badge with bold N + orange signal dot (no dark box, no neon, no circuit pins) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 226 44" width="226" height="44" role="img" aria-label="Nelco Radio Logo">
   <g transform="translate(2, 4)">
-    <rect x="0" y="0" width="36" height="36" rx="8" fill="#1D4ED8"/>
-    <path d="M10.5 26V10l12 16V10" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="27.5" cy="10.5" r="2.6" fill="#EA580C"/>
+    <rect x="0" y="0" width="36" height="36" rx="8" fill="#0F172A" stroke="#2563EB" stroke-width="1.5"/>
+    <path d="M10.5 26V10l12 16V10" fill="none" stroke="#F8FAFC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="27.5" cy="10.5" r="2.6" fill="#22D3EE"/>
   </g>
-  <!-- Wordmark in dark #111827 -->
-  <text x="48" y="21" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="17" font-weight="800" letter-spacing="0.6" fill="#111827">NELCO RADIO</text>
-  <text x="49" y="34" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="#4B5563">ELECTRONICS &amp; ROBOTICS</text>
+  <text x="48" y="21" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="800" letter-spacing="0.8" fill="#F4F6FA">NELCO RADIO</text>
+  <text x="49" y="34" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="#94A3B8">ELECTRONICS &amp; ROBOTICS</text>
 </svg>

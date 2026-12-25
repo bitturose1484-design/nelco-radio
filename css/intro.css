@@ -1,0 +1,541 @@
+/**
+ * Nelco Radio — Five-Scene Cinematic Introduction Styles
+ *
+ * Strictly GPU-composited properties (opacity, transform, clip-path, stroke-dashoffset).
+ * Non-blocking overlay: hidden cleanly by default unless `html.intro-pending` or
+ * `.nr-intro.is-active` is enabled. Full `prefers-reduced-motion` support.
+ */
+
+html.intro-pending body {
+  overflow: hidden;
+}
+
+.nr-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(16px, 3vw, 32px);
+  background-color: #070a0f;
+  color: #f4f6fa;
+  overflow: hidden;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.intro-pending .nr-intro,
+.nr-intro.is-active {
+  display: flex;
+}
+
+.nr-intro.is-exiting {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0);
+  pointer-events: none;
+}
+
+/* Scene 1: Dark spotlight & calibration ticks */
+.nr-intro__ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 68% 55% at 50% 42%,
+      rgba(29, 78, 216, 0.18) 0%,
+      rgba(34, 211, 238, 0.05) 42%,
+      transparent 74%
+    ),
+    radial-gradient(circle at 50% 100%, rgba(17, 22, 32, 0.85), transparent 60%);
+  opacity: 0;
+  transform: scale(0.985);
+  transition:
+    opacity 650ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nr-intro.is-playing .nr-intro__ambient,
+.nr-intro.is-reduced .nr-intro__ambient {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Scene 3: Calibrated engineering schematic blueprint SVG */
+.nr-intro__schematic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.02);
+  transition:
+    opacity 800ms cubic-bezier(0.16, 1, 0.3, 1) 1550ms,
+    transform 1000ms cubic-bezier(0.16, 1, 0.3, 1) 1550ms;
+}
+
+.nr-intro.is-playing .nr-intro__schematic {
+  opacity: 0.24;
+  transform: scale(1);
+}
+
+.nr-intro.is-reduced .nr-intro__schematic {
+  opacity: 0.22;
+  transform: none;
+  transition: none;
+}
+
+/* Top bar with datum telemetry & always-available Skip button */
+.nr-intro__topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition:
+    opacity 500ms cubic-bezier(0.16, 1, 0.3, 1) 120ms,
+    transform 500ms cubic-bezier(0.16, 1, 0.3, 1) 120ms;
+}
+
+.nr-intro.is-playing .nr-intro__topbar,
+.nr-intro.is-reduced .nr-intro__topbar {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.nr-intro__datum {
+  margin: 0;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nr-intro__datum-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #22d3ee;
+  flex-shrink: 0;
+}
+
+.nr-intro__skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #232d3f;
+  background-color: rgba(17, 22, 32, 0.88);
+  color: #cbd5e1;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.nr-intro__skip:hover {
+  background-color: #171e2b;
+  border-color: #334155;
+  color: #f4f6fa;
+}
+
+.nr-intro__skip:focus-visible,
+.nr-intro__enter:focus-visible,
+.nr-intro__browse:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+/* Center Stage Composition */
+.nr-intro__stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 780px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+
+/* Scene 2: Animated Emblem & Brand Wordmark Reveal */
+.nr-intro__brand-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.nr-intro__emblem {
+  display: block;
+  width: 60px;
+  height: 60px;
+}
+
+.nr-intro__emblem-box {
+  fill: #0f172a;
+  stroke: #2563eb;
+  stroke-width: 1.75;
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  transition: stroke-dashoffset 700ms cubic-bezier(0.16, 1, 0.3, 1) 520ms;
+}
+
+.nr-intro__emblem-n {
+  fill: none;
+  stroke: #f8fafc;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 96;
+  stroke-dashoffset: 96;
+  transition: stroke-dashoffset 680ms cubic-bezier(0.16, 1, 0.3, 1) 820ms;
+}
+
+.nr-intro__emblem-dot {
+  fill: #22d3ee;
+  opacity: 0;
+  transform: scale(0.4);
+  transform-origin: 46px 20px;
+  transition:
+    opacity 320ms cubic-bezier(0.16, 1, 0.3, 1) 1280ms,
+    transform 400ms cubic-bezier(0.16, 1, 0.3, 1) 1280ms;
+}
+
+.nr-intro.is-playing .nr-intro__emblem-box,
+.nr-intro.is-playing .nr-intro__emblem-n {
+  stroke-dashoffset: 0;
+}
+
+.nr-intro.is-playing .nr-intro__emblem-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.nr-intro.is-reduced .nr-intro__emblem-box,
+.nr-intro.is-reduced .nr-intro__emblem-n {
+  stroke-dashoffset: 0;
+  transition: none;
+}
+
+.nr-intro.is-reduced .nr-intro__emblem-dot {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.nr-intro__brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  clip-path: inset(0 28% 0 28%);
+  transition:
+    opacity 540ms cubic-bezier(0.16, 1, 0.3, 1) 1050ms,
+    clip-path 620ms cubic-bezier(0.16, 1, 0.3, 1) 1050ms;
+}
+
+.nr-intro.is-playing .nr-intro__brand-text {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+.nr-intro.is-reduced .nr-intro__brand-text {
+  opacity: 1;
+  clip-path: none;
+  transition: none;
+}
+
+.nr-intro__wordmark {
+  font-size: clamp(1.1rem, 2.6vw, 1.45rem);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #f4f6fa;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.nr-intro__tagline-mini {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+.nr-intro__rule {
+  width: 120px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #2563eb 30%, #22d3ee 70%, transparent);
+  opacity: 0;
+  transform: scaleX(0.2);
+  transition:
+    opacity 520ms cubic-bezier(0.16, 1, 0.3, 1) 1420ms,
+    transform 600ms cubic-bezier(0.16, 1, 0.3, 1) 1420ms;
+}
+
+.nr-intro.is-playing .nr-intro__rule {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.nr-intro.is-reduced .nr-intro__rule {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* Scene 4: Brand Statement */
+.nr-intro__statement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.nr-intro__headline {
+  margin: 0;
+  font-size: clamp(1.65rem, 4.5vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #f4f6fa;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 560ms cubic-bezier(0.16, 1, 0.3, 1) 2320ms,
+    transform 560ms cubic-bezier(0.16, 1, 0.3, 1) 2320ms;
+}
+
+.nr-intro__headline span {
+  display: block;
+  color: #22d3ee;
+  margin-top: 4px;
+}
+
+.nr-intro__subcopy {
+  margin: 0;
+  max-width: 56ch;
+  font-size: clamp(0.95rem, 2vw, 1.125rem);
+  line-height: 1.55;
+  color: #cbd5e1;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 540ms cubic-bezier(0.16, 1, 0.3, 1) 2620ms,
+    transform 540ms cubic-bezier(0.16, 1, 0.3, 1) 2620ms;
+}
+
+.nr-intro.is-playing .nr-intro__headline,
+.nr-intro.is-playing .nr-intro__subcopy {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.nr-intro.is-reduced .nr-intro__headline,
+.nr-intro.is-reduced .nr-intro__subcopy {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* Scene 5: Enter the Experience Actions */
+.nr-intro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 460ms cubic-bezier(0.16, 1, 0.3, 1) 3180ms,
+    transform 460ms cubic-bezier(0.16, 1, 0.3, 1) 3180ms;
+}
+
+.nr-intro.is-playing .nr-intro__actions {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.nr-intro.is-reduced .nr-intro__actions {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.nr-intro__enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  background-color: #1d4ed8;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.nr-intro__enter:hover {
+  background-color: #1e40af;
+  border-color: #3b82f6;
+  transform: translateY(-1px);
+}
+
+.nr-intro__browse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid #232d3f;
+  border-radius: 8px;
+  background-color: #111620;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.nr-intro__browse:hover {
+  background-color: #171e2b;
+  border-color: #334155;
+  color: #f4f6fa;
+}
+
+/* Bottom Progress & Keyboard Hint */
+.nr-intro__footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+.nr-intro__progress-track {
+  width: min(260px, 72vw);
+  height: 2px;
+  border-radius: 2px;
+  background-color: #171e2b;
+  overflow: hidden;
+}
+
+.nr-intro__progress-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #1d4ed8, #22d3ee);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 3350ms cubic-bezier(0.22, 0.61, 0.36, 1) 120ms;
+}
+
+.nr-intro.is-playing .nr-intro__progress-fill {
+  transform: scaleX(1);
+}
+
+.nr-intro.is-reduced .nr-intro__progress-fill {
+  transform: scaleX(1);
+  transition: none;
+}
+
+.nr-intro__hint {
+  margin: 0;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 639px) {
+  .nr-intro__stage {
+    gap: 14px;
+  }
+
+  .nr-intro__emblem {
+    width: 52px;
+    height: 52px;
+  }
+
+  .nr-intro__actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .nr-intro__enter,
+  .nr-intro__browse {
+    width: 100%;
+  }
+
+  .nr-intro__hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nr-intro,
+  .nr-intro__ambient,
+  .nr-intro__schematic,
+  .nr-intro__topbar,
+  .nr-intro__emblem-box,
+  .nr-intro__emblem-n,
+  .nr-intro__emblem-dot,
+  .nr-intro__brand-text,
+  .nr-intro__rule,
+  .nr-intro__headline,
+  .nr-intro__subcopy,
+  .nr-intro__actions,
+  .nr-intro__progress-fill {
+    transition: none !important;
+    animation: none !important;
+  }
+}

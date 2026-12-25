@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="Nelco Radio Mark">
-  <rect x="2" y="2" width="36" height="36" rx="8" fill="#1D4ED8"/>
-  <path d="M12.5 28V12l12 16V12" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="29.5" cy="12.5" r="2.6" fill="#EA580C"/>
+  <rect x="2" y="2" width="36" height="36" rx="8" fill="#0F172A" stroke="#2563EB" stroke-width="1.5"/>
+  <path d="M12.5 28V12l12 16V12" fill="none" stroke="#F8FAFC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="29.5" cy="12.5" r="2.6" fill="#22D3EE"/>
 </svg>
