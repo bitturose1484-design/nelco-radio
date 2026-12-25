@@ -8,7 +8,7 @@
       name="description"
       content="Visit Nelco Radio at Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India. Get directions, check opening hours, or send a WhatsApp enquiry."
     />
-    <link rel="canonical" href="contact.html" />
+    <!-- Production SEO: add <link rel="canonical" href="https://YOUR_DOMAIN/contact.html" /> once live domain is configured -->
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
 
     <meta property="og:type" content="website" />
@@ -67,7 +67,7 @@
               class="retail-search__input"
               type="search"
               name="q"
-              placeholder="Search Arduino, ESP32, sensors, motors..."
+              placeholder="Search Arduino, ESP32, sensors, SKU..."
             />
             <button class="retail-search__btn" type="submit">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
@@ -102,14 +102,6 @@
           </nav>
         </div>
       </div>
-
-      <nav class="dept-bar" aria-label="Component departments">
-        <div class="container">
-          <div id="dept-bar-list" class="dept-bar__scroll">
-            <a class="dept-pill" href="products.html">All Parts</a>
-          </div>
-        </div>
-      </nav>
     </header>
 
     <main id="main-content">
@@ -120,9 +112,9 @@
             <span aria-hidden="true">/</span>
             <span aria-current="page">Contact &amp; Location</span>
           </nav>
-          <h1 class="section-title" style="margin:0;">Visit &amp; Contact Nelco Radio</h1>
-          <p class="section-subtitle">
-            Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India.
+          <h1 class="section-title">Visit &amp; Contact <span data-config-text="shopName">Nelco Radio</span></h1>
+          <p class="section-subtitle" data-config-text="address">
+            Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India
           </p>
         </div>
       </section>
@@ -130,76 +122,36 @@
       <section class="section" aria-label="Store contact details and map">
         <div class="container location-grid">
           <div class="panel" id="contact-details-panel">
-            <div class="info-list">
-              <div class="info-row">
-                <div>
-                  <div class="info-row__label">Address</div>
-                  <div class="info-row__value"><strong>Nelco Radio</strong><br>Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India</div>
-                </div>
-              </div>
-              <div class="info-row">
-                <div>
-                  <div class="info-row__label">Opening Hours</div>
-                  <div class="info-row__value"><span class="info-row__placeholder">Not added yet</span></div>
-                </div>
-              </div>
-              <div class="info-row">
-                <div>
-                  <div class="info-row__label">Phone</div>
-                  <div class="info-row__value"><span class="info-row__placeholder">Not added yet</span></div>
-                </div>
-              </div>
-              <div class="info-row">
-                <div>
-                  <div class="info-row__label">WhatsApp</div>
-                  <div class="info-row__value"><span class="info-row__placeholder">Not added yet</span></div>
-                </div>
-              </div>
-            </div>
-            <div class="hero-actions" style="margin-top:1.15rem;">
-              <a class="btn btn--primary" href="https://www.google.com/maps/search/?api=1&query=Thana+Road+Near+Sona+Hotel+Dumka+Jharkhand+814101+India" target="_blank" rel="noopener noreferrer">Directions</a>
-              <button type="button" class="btn btn--secondary" disabled aria-disabled="true">Call (Not added yet)</button>
-              <button type="button" class="btn btn--whatsapp" disabled aria-disabled="true">WhatsApp (Not added yet)</button>
-            </div>
+            <p class="state-box__text loading-note">Loading store contact details...</p>
           </div>
 
           <div class="panel map-panel">
             <div class="map-box">
-              <iframe
-                id="store-map-embed"
-                class="map-frame"
-                title="Map showing Nelco Radio at Thana Road, Near Sona Hotel, Dumka"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-                hidden
-              ></iframe>
               <div id="map-fallback" class="map-fallback">
                 <div class="map-fallback__icon" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                 </div>
-                <strong style="font-size:0.98rem;">Nelco Radio — Store Location</strong>
-                <p style="margin:0; font-size:0.86rem; color:var(--text-secondary); max-width:34ch;">
-                  Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India.
-                  Interactive map preview could not load here.
+                <strong class="map-fallback__title"><span data-config-text="shopName">Nelco Radio</span> — Store Location</strong>
+                <p class="map-fallback__desc" data-config-text="address">
+                  Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India
                 </p>
-                <a
-                  id="open-maps-btn"
-                  class="btn btn--primary"
-                  href="https://www.google.com/maps/search/?api=1&query=Thana+Road+Near+Sona+Hotel+Dumka+Jharkhand+814101+India"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open in Google Maps
-                </a>
               </div>
+              <iframe
+                id="store-map-embed"
+                class="map-frame"
+                title="Map showing Nelco Radio store location in Dumka"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                hidden
+              ></iframe>
             </div>
             <div class="map-panel__footer">
-              <span style="font-size:0.82rem; color:var(--text-secondary);">
-                Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101
+              <span id="map-address-label" class="map-footer-address" data-config-text="address">
+                Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India
               </span>
               <a
-                id="footer-maps-btn"
-                class="btn btn--secondary btn--sm"
+                id="open-maps-btn"
+                class="btn btn--primary btn--sm"
                 href="https://www.google.com/maps/search/?api=1&query=Thana+Road+Near+Sona+Hotel+Dumka+Jharkhand+814101+India"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -215,6 +167,7 @@
         id="delivery-section"
         class="section section--alt"
         aria-label="Delivery information"
+        hidden
       ></section>
     </main>
 
@@ -223,14 +176,14 @@
         <div class="footer-grid">
           <div>
             <img
+              class="footer-brand-logo"
               src="assets/logo/nelco-logo.svg"
               alt="Nelco Radio"
               width="190"
               height="38"
-              style="margin-bottom:0.65rem;"
             />
-            <p style="color:var(--text-secondary); font-size:0.88rem; margin:0; max-width:34ch;">
-              Your Local Hub for Electronics &amp; Robotics Components in Dumka, Jharkhand.
+            <p class="footer-tagline" data-config-text="tagline">
+              Your Local Hub for Electronics &amp; Robotics Components
             </p>
           </div>
 
@@ -238,36 +191,24 @@
             <h3 class="footer-heading">Navigation</h3>
             <ul class="footer-links">
               <li><a href="index.html">Home</a></li>
-              <li><a href="products.html">Product Catalogue</a></li>
-              <li><a href="contact.html">Contact &amp; Location</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 class="footer-heading">Top Categories</h3>
-            <ul class="footer-links">
-              <li><a href="products.html?category=boards-microcontrollers">Boards &amp; Microcontrollers</a></li>
-              <li><a href="products.html?category=wireless-modules">Wireless Modules</a></li>
-              <li><a href="products.html?category=sensors">Sensors</a></li>
-              <li><a href="products.html?category=motors-wheels">Motors &amp; Wheels</a></li>
+              <li><a href="products.html">Catalogue</a></li>
+              <li><a href="contact.html">Contact</a></li>
             </ul>
           </div>
 
           <div>
             <h3 class="footer-heading">Store Info</h3>
             <ul class="footer-links">
-              <li id="footer-address" style="color:var(--text-secondary); font-size:0.88rem;">
-                Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India
-              </li>
-              <li id="footer-phone" style="color:var(--text-muted); font-size:0.85rem;">Phone: Not added yet</li>
-              <li id="footer-hours" style="color:var(--text-muted); font-size:0.85rem;">Hours: Not added yet</li>
+              <li id="footer-address" class="footer-info-text"></li>
+              <li id="footer-phone" class="footer-info-muted"></li>
+              <li id="footer-hours" class="footer-info-muted"></li>
             </ul>
           </div>
         </div>
 
         <div class="footer-bottom">
-          <span>&copy; <span id="footer-year"></span> Nelco Radio. All rights reserved.</span>
-          <span>Phase 1 Storefront • Demo prices &amp; stock labelled DEMO • WhatsApp enquiries only</span>
+          <span>&copy; <span id="footer-year"></span> <span data-config-text="shopName">Nelco Radio</span>. All rights reserved.</span>
+          <span>Phase 1 Storefront • Demo prices &amp; stock labelled Demo</span>
         </div>
       </div>
     </footer>

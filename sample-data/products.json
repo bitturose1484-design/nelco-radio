@@ -8,12 +8,8 @@
     "stockQuantity": 24,
     "images": [
       {
-        "url": "assets/images/products/microcontroller.jpg",
+        "url": "assets/images/products/arduino-uno-r3.jpg",
         "alt": "Arduino Uno R3 compatible microcontroller development board"
-      },
-      {
-        "url": "assets/images/hero-workbench.jpg",
-        "alt": "Development board alongside robotics prototyping components"
       }
     ],
     "specifications": {
@@ -43,8 +39,8 @@
     "stockQuantity": 18,
     "images": [
       {
-        "url": "assets/images/products/microcontroller.jpg",
-        "alt": "ESP32 Wi-Fi and Bluetooth dual-core development board"
+        "url": "assets/images/products/esp32-devkit.jpg",
+        "alt": "ESP32 DevKit V1 Wi-Fi and Bluetooth dual-core development board"
       }
     ],
     "specifications": {
@@ -71,12 +67,7 @@
     "description": "DEMO product entry. Compact IoT development board built around the ESP-12E Wi-Fi module with integrated voltage regulator and USB-to-serial converter.",
     "price": 260,
     "stockQuantity": 4,
-    "images": [
-      {
-        "url": "assets/images/products/wireless-module.jpg",
-        "alt": "ESP8266 NodeMCU Wi-Fi development module"
-      }
-    ],
+    "images": [],
     "specifications": {
       "Chipset": "ESP8266 (ESP-12E)",
       "Wi-Fi Standard": "IEEE 802.11 b/g/n (2.4 GHz)",
@@ -99,12 +90,7 @@
     "description": "DEMO product entry. Breadboard-ready compact Arduino Nano microcontroller board ideal for space-constrained wearable and robotics builds.",
     "price": 295,
     "stockQuantity": 15,
-    "images": [
-      {
-        "url": "assets/images/products/microcontroller.jpg",
-        "alt": "Arduino Nano V3 compact microcontroller board"
-      }
-    ],
+    "images": [],
     "specifications": {
       "Microcontroller": "ATmega328P",
       "Operating Voltage": "5V",
@@ -127,12 +113,7 @@
     "description": "DEMO product entry. Ultra-low-power 2.4 GHz ISM band SPI wireless transceiver module with onboard PCB meander antenna for RC controllers and wireless telemetry.",
     "price": 110,
     "stockQuantity": 32,
-    "images": [
-      {
-        "url": "assets/images/products/wireless-module.jpg",
-        "alt": "NRF24L01 2.4 GHz RF transceiver module"
-      }
-    ],
+    "images": [],
     "specifications": {
       "Frequency": "2.4 GHz ISM Band",
       "Operating Voltage": "1.9V – 3.6V (3.3V nominal)",
@@ -157,12 +138,7 @@
     "description": "DEMO product entry. Classic Bluetooth 2.0+EDR SPP serial adapter module with 6-pin breakout board for smartphone-controlled Arduino robotics projects.",
     "price": 240,
     "stockQuantity": 0,
-    "images": [
-      {
-        "url": "assets/images/products/wireless-module.jpg",
-        "alt": "HC-05 Bluetooth serial transceiver module"
-      }
-    ],
+    "images": [],
     "specifications": {
       "Bluetooth Version": "V2.0 + EDR",
       "Supply Voltage": "3.6V – 6V DC",
@@ -187,7 +163,7 @@
     "stockQuantity": 45,
     "images": [
       {
-        "url": "assets/images/products/sensor.jpg",
+        "url": "assets/images/products/hc-sr04.jpg",
         "alt": "HC-SR04 ultrasonic distance sensor module"
       }
     ],
@@ -215,12 +191,7 @@
     "description": "DEMO product entry. Infrared proximity sensor with adjustable detection potentiometer and LM393 comparator output for line-follower and obstacle-detection bots.",
     "price": 45,
     "stockQuantity": 60,
-    "images": [
-      {
-        "url": "assets/images/products/sensor-dht.jpg",
-        "alt": "IR obstacle avoidance sensor module"
-      }
-    ],
+    "images": [],
     "specifications": {
       "Operating Voltage": "3.3V – 5V DC",
       "Detection Distance": "2 cm – 30 cm (adjustable)",
@@ -246,8 +217,8 @@
     "stockQuantity": 3,
     "images": [
       {
-        "url": "assets/images/products/sensor-dht.jpg",
-        "alt": "DHT11 temperature and humidity sensor module"
+        "url": "assets/images/products/dht11.jpg",
+        "alt": "DHT11 digital temperature and humidity sensor module"
       }
     ],
     "specifications": {
@@ -274,7 +245,7 @@
     "stockQuantity": 36,
     "images": [
       {
-        "url": "assets/images/products/motor-wheel.jpg",
+        "url": "assets/images/products/bo-motor-wheel.jpg",
         "alt": "BO geared DC motor with 65mm rubber robotics wheel"
       }
     ],
@@ -302,12 +273,7 @@
     "description": "DEMO product entry. Standard 9g micro servo actuator with 3-pin PWM control cable and horn kit for robotic arms, ultrasonic pan mounts, and RC planes.",
     "price": 115,
     "stockQuantity": 22,
-    "images": [
-      {
-        "url": "assets/images/products/robotics.jpg",
-        "alt": "Micro servo motor on robotics platform"
-      }
-    ],
+    "images": [],
     "specifications": {
       "Operating Voltage": "4.8V – 6.0V DC",
       "Stall Torque": "1.8 kg·cm (at 4.8V)",
@@ -332,8 +298,8 @@
     "stockQuantity": 28,
     "images": [
       {
-        "url": "assets/images/products/battery.jpg",
-        "alt": "18650 rechargeable lithium-ion batteries and 2-slot holder"
+        "url": "assets/images/products/battery-18650-kit.jpg",
+        "alt": "18650 rechargeable lithium-ion cells and 2-slot holder"
       }
     ],
     "specifications": {
@@ -359,12 +325,7 @@
     "description": "DEMO product entry. Single-cell 18650 lithium-ion charging board with USB Type-C input and DW01A over-charge/over-discharge protection IC.",
     "price": 40,
     "stockQuantity": 0,
-    "images": [
-      {
-        "url": "assets/images/products/battery.jpg",
-        "alt": "18650 battery power management accessories"
-      }
-    ],
+    "images": [],
     "specifications": {
       "Input Interface": "USB Type-C (5V)",
       "Charge Cut-off Voltage": "4.2V ±1%",
@@ -389,7 +350,7 @@
     "stockQuantity": 20,
     "images": [
       {
-        "url": "assets/images/products/motor-driver.jpg",
+        "url": "assets/images/products/l298n-driver.jpg",
         "alt": "L298N dual H-bridge motor driver module"
       }
     ],
@@ -419,7 +380,7 @@
     "stockQuantity": 11,
     "images": [
       {
-        "url": "assets/images/products/robotics.jpg",
+        "url": "assets/images/products/robotics-2wd-kit.jpg",
         "alt": "2WD smart robot car chassis kit and cooling fan"
       }
     ],
@@ -447,8 +408,8 @@
     "stockQuantity": 40,
     "images": [
       {
-        "url": "assets/images/products/accessories.jpg",
-        "alt": "830-point breadboard, DuPont jumper wires, and push buttons"
+        "url": "assets/images/products/breadboard-830-kit.jpg",
+        "alt": "830-point solderless breadboard, DuPont jumper wires, and push buttons"
       }
     ],
     "specifications": {
@@ -474,12 +435,7 @@
     "description": "This draft item must never be displayed on the public storefront or product detail page.",
     "price": 999,
     "stockQuantity": 5,
-    "images": [
-      {
-        "url": "assets/images/products/sensor.jpg",
-        "alt": "Draft sensor item"
-      }
-    ],
+    "images": [],
     "specifications": {
       "Status": "Draft only"
     },

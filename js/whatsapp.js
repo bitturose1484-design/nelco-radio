@@ -1,9 +1,9 @@
 /**
  * Nelco Radio — WhatsApp Enquiry System
  *
- * Generates properly formatted, URL-encoded WhatsApp enquiry links
- * when a valid WhatsApp number is configured in shop settings.
- * Disables WhatsApp actions cleanly when no valid number is configured.
+ * Generates properly formatted, URL-encoded WhatsApp enquiry links when a valid
+ * WhatsApp number is configured in shop settings. Disables WhatsApp buttons
+ * cleanly whenever no valid number is configured.
  */
 
 import { getShopConfig } from "./config.js";
@@ -35,7 +35,7 @@ export function isWhatsAppConfigured(configOverride) {
 }
 
 /**
- * Builds the full canonical shareable URL for a product.
+ * Builds the canonical shareable URL for a product.
  * @param {string} sku
  * @param {string} [originBase]
  * @returns {string}
@@ -45,7 +45,7 @@ export function getCanonicalProductLink(sku, originBase) {
   if (originBase) {
     return `${originBase.replace(/\/$/, "")}/${relative}`;
   }
-  if (typeof window !== "undefined" && window.location && window.location.origin) {
+  if (typeof window !== "undefined" && window.location && window.location.origin && window.location.origin !== "null") {
     const dir = window.location.pathname.replace(/\/[^/]*$/, "");
     return `${window.location.origin}${dir}/${relative}`;
   }
@@ -85,7 +85,7 @@ export function buildProductEnquiryMessage(
 }
 
 /**
- * Builds a WhatsApp link object for either a product enquiry or a general store enquiry.
+ * Builds a WhatsApp enquiry descriptor for either a product or the store.
  * @param {object | null} product
  * @param {object} [configOverride]
  * @param {string} [originBase]
@@ -123,8 +123,7 @@ export function buildWhatsAppEnquiry(
 }
 
 /**
- * Renders a WhatsApp enquiry button or anchor element HTML string.
- * Automatically disables the control when no valid WhatsApp number is configured.
+ * Renders a WhatsApp enquiry link when configured or a disabled button when unconfigured.
  * @param {object | null} product
  * @param {{ fullWidth?: boolean, label?: string, disabledLabel?: string, sizeClass?: string, quantity?: number, id?: string }} [options]
  * @returns {string}

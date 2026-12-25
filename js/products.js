@@ -1,9 +1,9 @@
 /**
  * Nelco Radio — Product Catalogue Controller (products.html)
  *
- * Implements Robu/Quartz-style sidebar category list, active filter chips,
- * combined search (name & SKU), stock filter, sorting, clear filters,
- * URL query sync, mobile filter drawer, and Load More pagination.
+ * Implements horizontally scrollable category chips (Catalogue page only),
+ * desktop sidebar category list, active filter chips, search by name or SKU,
+ * stock availability filter, price & recent sorting, clear filters, and Load More.
  */
 
 import {
@@ -11,18 +11,13 @@ import {
   getPublicSettings,
   getPublishedProducts,
 } from "./data-service.js";
-import {
-  initSharedChrome,
-  renderDeliverySection,
-  renderProductCardHtml,
-} from "./components.js";
+import { initSharedChrome, renderProductGrid } from "./components.js";
 import { escapeHtml } from "./utils.js";
 
 const state = {
   allProducts: [],
   categories: [],
   categoryMap: new Map(),
-  lowStockThreshold: 5,
   pageSize: 8,
   visibleCount: 8,
   filters: {
@@ -44,8 +39,9 @@ function readFiltersFromUrl() {
 function syncFiltersToUrl() {
   const params = new URLSearchParams();
   if (state.filters.q) params.set("q", state.filters.q);
-  if (state.filters.category !== "all")
+  if (state.filters.category !== "all") {
     params.set("category", state.filters.category);
+  }
   if (state.filters.stock !== "all") params.set("stock", state.filters.stock);
   if (state.filters.sort !== "recent") params.set("sort", state.filters.sort);
 
@@ -71,10 +67,16 @@ function getFilteredProducts() {
       return false;
     }
 
-    if (state.filters.stock === "in-stock" && product.stockQuantity <= 0) {
+    if (
+      state.filters.stock === "in-stock" &&
+      (product.stockQuantity === null || product.stockQuantity <= 0)
+    ) {
       return false;
     }
-    if (state.filters.stock === "out-of-stock" && product.stockQuantity > 0) {
+    if (
+      state.filters.stock === "out-of-stock" &&
+      (product.stockQuantity === null || product.stockQuantity > 0)
+    ) {
       return false;
     }
 
@@ -83,15 +85,51 @@ function getFilteredProducts() {
 
   filtered.sort((a, b) => {
     if (state.filters.sort === "price-asc") {
-      return a.price - b.price;
+      const pa = a.price === null ? Infinity : a.price;
+      const pb = b.price === null ? Infinity : b.price;
+      return pa - pb;
     }
     if (state.filters.sort === "price-desc") {
-      return b.price - a.price;
+      const pa = a.price === null ? -1 : a.price;
+      const pb = b.price === null ? -1 : b.price;
+      return pb - pa;
     }
     return Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0);
   });
 
   return filtered;
+}
+
+function renderCategoryChips() {
+  const chipsContainer = document.getElementById("catalogue-category-chips");
+  if (!chipsContainer) return;
+
+  const chips = [
+    `<button type="button" class="dept-pill${
+      state.filters.category === "all" ? " is-active" : ""
+    }" data-cat-chip="all" aria-pressed="${
+      state.filters.category === "all" ? "true" : "false"
+    }">All Categories</button>`,
+    ...state.categories.map((cat) => {
+      const active = state.filters.category === cat.id;
+      return `<button type="button" class="dept-pill${
+        active ? " is-active" : ""
+      }" data-cat-chip="${escapeHtml(cat.id)}" aria-pressed="${
+        active ? "true" : "false"
+      }">${escapeHtml(cat.name)}</button>`;
+    }),
+  ];
+
+  chipsContainer.innerHTML = chips.join("");
+  chipsContainer.querySelectorAll("[data-cat-chip]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.filters.category = btn.getAttribute("data-cat-chip") || "all";
+      state.visibleCount = state.pageSize;
+      applyControlsFromState();
+      syncFiltersToUrl();
+      renderCatalogue();
+    });
+  });
 }
 
 function renderSidebarCategories() {
@@ -159,7 +197,9 @@ function renderActiveFilterChips() {
   if (state.filters.category !== "all") {
     chips.push({
       key: "category",
-      label: `Category: ${state.categoryMap.get(state.filters.category) || state.filters.category}`,
+      label: `Category: ${
+        state.categoryMap.get(state.filters.category) || state.filters.category
+      }`,
     });
   }
   if (state.filters.stock !== "all") {
@@ -211,6 +251,7 @@ function renderCatalogue() {
   const loadMoreBtn = document.getElementById("load-more-btn");
   const pageStatusEl = document.getElementById("pagination-status");
 
+  renderCategoryChips();
   renderSidebarCategories();
   renderActiveFilterChips();
 
@@ -220,7 +261,7 @@ function renderCatalogue() {
     if (countEl) countEl.textContent = "0 products available";
     if (paginationEl) paginationEl.hidden = true;
     gridEl.innerHTML = `
-      <div class="state-box" style="grid-column: 1 / -1;">
+      <div class="state-box state-box--full">
         <h2 class="state-box__title">No published products yet</h2>
         <p class="state-box__text">The product catalogue is currently empty. Check back soon or contact Nelco Radio directly.</p>
       </div>
@@ -240,10 +281,10 @@ function renderCatalogue() {
   if (!filtered.length) {
     if (paginationEl) paginationEl.hidden = true;
     gridEl.innerHTML = `
-      <div class="state-box" style="grid-column: 1 / -1;">
+      <div class="state-box state-box--full">
         <h2 class="state-box__title">No matching components found</h2>
         <p class="state-box__text">
-          Try clearing your filters or searching with another component name or SKU (e.g. <code>ESP32</code> or <code>NR-SEN</code>).
+          Try clearing your filters or searching with another component name or SKU (e.g. <code>ESP32</code> or <code>NR-DRV</code>).
         </p>
         <button type="button" class="btn btn--primary" id="empty-reset-btn">Clear All Filters</button>
       </div>
@@ -255,11 +296,7 @@ function renderCatalogue() {
     return;
   }
 
-  gridEl.innerHTML = visible
-    .map((p) =>
-      renderProductCardHtml(p, state.categoryMap, state.lowStockThreshold)
-    )
-    .join("");
+  renderProductGrid(gridEl, visible);
 
   if (paginationEl && loadMoreBtn && pageStatusEl) {
     const remaining = filtered.length - visible.length;
@@ -281,11 +318,15 @@ function applyControlsFromState() {
   const categorySelect = document.getElementById("filter-category");
   const stockSelect = document.getElementById("filter-stock");
   const sortSelect = document.getElementById("filter-sort");
+  const headerSearchInput = document.getElementById("header-search-input");
+  const headerCatSelect = document.getElementById("header-search-category");
 
   if (searchInput) searchInput.value = state.filters.q;
   if (categorySelect) categorySelect.value = state.filters.category;
   if (stockSelect) stockSelect.value = state.filters.stock;
   if (sortSelect) sortSelect.value = state.filters.sort;
+  if (headerSearchInput) headerSearchInput.value = state.filters.q;
+  if (headerCatSelect) headerCatSelect.value = state.filters.category;
 }
 
 function resetAllFilters() {
@@ -368,11 +409,9 @@ function bindFilterControls() {
 async function initCataloguePage() {
   initSharedChrome();
   const settings = getPublicSettings();
-  state.lowStockThreshold = settings.lowStockThreshold;
   state.pageSize = settings.productsPerPage || 8;
   state.visibleCount = state.pageSize;
 
-  renderDeliverySection(document.getElementById("delivery-section"), settings);
   readFiltersFromUrl();
 
   const gridEl = document.getElementById("catalogue-grid");
@@ -412,12 +451,16 @@ async function initCataloguePage() {
     console.error("Failed to load product catalogue:", error);
     if (gridEl) {
       gridEl.innerHTML = `
-        <div class="state-box" role="alert" style="grid-column: 1 / -1;">
+        <div class="state-box state-box--full" role="alert">
           <h2 class="state-box__title">Could not load products</h2>
           <p class="state-box__text">An error occurred while reading the product catalogue. Please try again.</p>
-          <button type="button" class="btn btn--primary" onclick="window.location.reload()">Retry</button>
+          <button type="button" class="btn btn--primary" id="catalogue-retry-btn">Retry</button>
         </div>
       `;
+      const retryBtn = document.getElementById("catalogue-retry-btn");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => window.location.reload());
+      }
     }
   }
 }

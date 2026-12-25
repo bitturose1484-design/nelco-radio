@@ -8,7 +8,7 @@
       name="description"
       content="Search and filter Arduino, ESP32, NRF modules, sensors, DC motors, 18650 batteries, motor drivers, and robotics components at Nelco Radio, Dumka."
     />
-    <link rel="canonical" href="products.html" />
+    <!-- Production SEO: add <link rel="canonical" href="https://YOUR_DOMAIN/products.html" /> once live domain is configured -->
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
 
     <meta property="og:type" content="website" />
@@ -67,7 +67,7 @@
               class="retail-search__input"
               type="search"
               name="q"
-              placeholder="Search Arduino, ESP32, sensors, motors..."
+              placeholder="Search Arduino, ESP32, sensors, SKU..."
             />
             <button class="retail-search__btn" type="submit">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
@@ -102,14 +102,6 @@
           </nav>
         </div>
       </div>
-
-      <nav class="dept-bar" aria-label="Component departments">
-        <div class="container">
-          <div id="dept-bar-list" class="dept-bar__scroll">
-            <a class="dept-pill" href="products.html">All Parts</a>
-          </div>
-        </div>
-      </nav>
     </header>
 
     <main id="main-content">
@@ -120,18 +112,23 @@
             <span aria-hidden="true">/</span>
             <span aria-current="page">Catalogue</span>
           </nav>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem;">
-            <h1 class="section-title" style="margin:0;">Electronics &amp; Robotics Catalogue</h1>
+          <div class="banner-title-row">
+            <h1 class="section-title">Electronics &amp; Robotics Catalogue</h1>
             <span class="badge badge--demo">Demo</span>
           </div>
           <p class="section-subtitle">
-            Filter by category, stock availability, or search by part name and SKU.
+            Search by part name or SKU, filter by category or stock status, and sort by price or date.
           </p>
         </div>
       </section>
 
       <section class="section" aria-label="Product catalogue">
         <div class="container">
+          <!-- Category Chips (Shown ONLY on Catalogue page) -->
+          <div class="catalogue-chips-wrap" aria-label="Category quick filters">
+            <div id="catalogue-category-chips" class="catalogue-chips"></div>
+          </div>
+
           <button
             id="mobile-filter-toggle"
             class="btn btn--secondary mobile-filter-toggle"
@@ -184,11 +181,11 @@
 
             <div>
               <div class="catalogue-topbar">
-                <span id="results-count" aria-live="polite" style="font-size:0.88rem; color:var(--text-secondary);">
+                <span id="results-count" class="results-summary" aria-live="polite">
                   Loading products...
                 </span>
                 <div class="catalogue-topbar__sort">
-                  <label class="filter-label" for="filter-sort" style="margin:0;">Sort:</label>
+                  <label class="filter-label" for="filter-sort">Sort:</label>
                   <select id="filter-sort" class="select-control">
                     <option value="recent">Recently Added</option>
                     <option value="price-asc">Price: Low to High</option>
@@ -207,19 +204,13 @@
               </div>
 
               <div id="pagination-bar" class="pagination-bar" hidden>
-                <p id="pagination-status" style="margin:0; color:var(--text-secondary); font-size:0.88rem;"></p>
+                <p id="pagination-status" class="pagination-status"></p>
                 <button id="load-more-btn" class="btn btn--secondary" type="button">Load More</button>
               </div>
             </div>
           </div>
         </div>
       </section>
-
-      <section
-        id="delivery-section"
-        class="section section--alt"
-        aria-label="Delivery information"
-      ></section>
     </main>
 
     <footer class="site-footer">
@@ -227,14 +218,14 @@
         <div class="footer-grid">
           <div>
             <img
+              class="footer-brand-logo"
               src="assets/logo/nelco-logo.svg"
               alt="Nelco Radio"
               width="190"
               height="38"
-              style="margin-bottom:0.65rem;"
             />
-            <p style="color:var(--text-secondary); font-size:0.88rem; margin:0; max-width:34ch;">
-              Your Local Hub for Electronics &amp; Robotics Components in Dumka, Jharkhand.
+            <p class="footer-tagline" data-config-text="tagline">
+              Your Local Hub for Electronics &amp; Robotics Components
             </p>
           </div>
 
@@ -242,36 +233,24 @@
             <h3 class="footer-heading">Navigation</h3>
             <ul class="footer-links">
               <li><a href="index.html">Home</a></li>
-              <li><a href="products.html">Product Catalogue</a></li>
-              <li><a href="contact.html">Contact &amp; Location</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 class="footer-heading">Top Categories</h3>
-            <ul class="footer-links">
-              <li><a href="products.html?category=boards-microcontrollers">Boards &amp; Microcontrollers</a></li>
-              <li><a href="products.html?category=wireless-modules">Wireless Modules</a></li>
-              <li><a href="products.html?category=sensors">Sensors</a></li>
-              <li><a href="products.html?category=motors-wheels">Motors &amp; Wheels</a></li>
+              <li><a href="products.html">Catalogue</a></li>
+              <li><a href="contact.html">Contact</a></li>
             </ul>
           </div>
 
           <div>
             <h3 class="footer-heading">Store Info</h3>
             <ul class="footer-links">
-              <li id="footer-address" style="color:var(--text-secondary); font-size:0.88rem;">
-                Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India
-              </li>
-              <li id="footer-phone" style="color:var(--text-muted); font-size:0.85rem;">Phone: Not added yet</li>
-              <li id="footer-hours" style="color:var(--text-muted); font-size:0.85rem;">Hours: Not added yet</li>
+              <li id="footer-address" class="footer-info-text"></li>
+              <li id="footer-phone" class="footer-info-muted"></li>
+              <li id="footer-hours" class="footer-info-muted"></li>
             </ul>
           </div>
         </div>
 
         <div class="footer-bottom">
-          <span>&copy; <span id="footer-year"></span> Nelco Radio. All rights reserved.</span>
-          <span>Phase 1 Storefront • Demo prices &amp; stock labelled DEMO • WhatsApp enquiries only</span>
+          <span>&copy; <span id="footer-year"></span> <span data-config-text="shopName">Nelco Radio</span>. All rights reserved.</span>
+          <span>Phase 1 Storefront • Demo prices &amp; stock labelled Demo</span>
         </div>
       </div>
     </footer>

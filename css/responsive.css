@@ -1,10 +1,11 @@
 /* ==========================================================================
-   Nelco Radio — Responsive Breakpoints (Mobile-First, tested at 360px+)
+   Nelco Radio — Responsive Breakpoints
+   Phone default (360px–639px): 16px page margins, 2 product cards per row.
    ========================================================================== */
 
 @media (min-width: 640px) {
   :root {
-    --container-pad: 1.25rem;
+    --container-pad: 20px;
   }
 
   .retail-search__cat {
@@ -18,10 +19,7 @@
   .hero-banner__media {
     border-top: none;
     border-left: 1px solid var(--border-subtle);
-  }
-
-  .trust-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    aspect-ratio: auto;
   }
 
   .category-grid {
@@ -42,15 +40,6 @@
     padding: 0.85rem;
   }
 
-  .product-card__actions {
-    grid-template-columns: 1fr 1fr;
-    gap: 0.45rem;
-  }
-
-  .feature-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -58,7 +47,7 @@
 
 @media (min-width: 900px) {
   :root {
-    --container-pad: 1.5rem;
+    --container-pad: 24px;
   }
 
   .header-main {
@@ -67,13 +56,13 @@
   }
 
   .brand-logo {
-    height: 38px;
+    height: 36px;
   }
 
   .header-search-wrap {
     grid-column: auto;
     order: 0;
-    max-width: 580px;
+    max-width: 560px;
     width: 100%;
     justify-self: center;
   }
@@ -93,21 +82,13 @@
     box-shadow: none;
   }
 
-  .hero-showcase {
-    grid-template-columns: 1.55fr 0.85fr;
-  }
-
   .hero-banner__body {
-    padding: 1.85rem;
+    padding: 2rem;
   }
 
   .product-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem;
-  }
-
-  .feature-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .location-grid {
@@ -120,7 +101,7 @@
   }
 
   .catalogue-shell {
-    grid-template-columns: 255px 1fr;
+    grid-template-columns: 250px 1fr;
     gap: 1.5rem;
   }
 
@@ -131,7 +112,7 @@
   .filter-sidebar {
     display: flex;
     position: sticky;
-    top: 112px;
+    top: 84px;
   }
 
   .product-detail-layout {
@@ -140,7 +121,7 @@
   }
 
   .footer-grid {
-    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+    grid-template-columns: 1.5fr 1fr 1.2fr;
   }
 }
 

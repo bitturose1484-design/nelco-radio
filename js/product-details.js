@@ -1,9 +1,10 @@
 /**
  * Nelco Radio — Product Detail Page Controller (product.html?id=URL_ENCODED_SKU)
  *
- * Includes interactive Quantity & Bulk Pricing Tier Estimator (no online payment,
- * updates WhatsApp enquiry quantity), gallery switcher, technical specs, share
- * button, structured data, and related products.
+ * Handles missing/invalid/unknown/URL-encoded SKUs, empty or broken images
+ * ("Photo coming soon"), missing descriptions/specs, invalid prices/quantities/
+ * bulk tiers, quantity estimator, Share button, WhatsApp state, JSON-LD, and
+ * related products.
  */
 
 import {
@@ -12,15 +13,16 @@ import {
   getPublishedProductBySku,
   getPublishedProducts,
 } from "./data-service.js";
-import { initSharedChrome, renderProductCardHtml } from "./components.js";
+import { initSharedChrome, renderProductGrid } from "./components.js";
 import {
-  buildProductUrl,
+  attachImageFallbacks,
   deriveStockInfo,
   escapeHtml,
   formatINR,
   getIconSvg,
   isValidSku,
   normalizeSku,
+  renderPhotoPlaceholderHtml,
   showToast,
 } from "./utils.js";
 import {
@@ -36,10 +38,10 @@ function renderErrorState(title, message) {
   document.title = `${title} | Nelco Radio`;
   container.innerHTML = `
     <div class="state-box" role="alert">
-      <span class="badge badge--out-stock" style="margin-bottom:0.75rem;">Unavailable</span>
+      <span class="stock-badge stock-badge--out state-box__badge">Unavailable</span>
       <h1 class="state-box__title">${escapeHtml(title)}</h1>
       <p class="state-box__text">${escapeHtml(message)}</p>
-      <div class="hero-actions" style="justify-content:center; margin-bottom:0;">
+      <div class="contact-actions state-box__actions">
         <a class="btn btn--primary" href="products.html">Browse All Products</a>
         <a class="btn btn--secondary" href="index.html">Back to Home</a>
       </div>
@@ -59,9 +61,12 @@ function formatTierRange(tier) {
 }
 
 function resolveTierForQuantity(product, quantity) {
+  if (product.price === null) {
+    return { index: -1, unitPrice: null };
+  }
   const qty = Math.max(1, Math.floor(Number(quantity) || 1));
   if (!Array.isArray(product.bulkPrices) || !product.bulkPrices.length) {
-    return { index: -1, unitPrice: Number(product.price) };
+    return { index: -1, unitPrice: product.price };
   }
   const idx = product.bulkPrices.findIndex((tier) => {
     const min = Number(tier.minQty);
@@ -72,11 +77,11 @@ function resolveTierForQuantity(product, quantity) {
     return qty >= min && qty <= max;
   });
   if (idx === -1) {
-    return { index: -1, unitPrice: Number(product.price) };
+    return { index: -1, unitPrice: product.price };
   }
   return {
     index: idx,
-    unitPrice: Number(product.bulkPrices[idx].price),
+    unitPrice: product.bulkPrices[idx].price,
   };
 }
 
@@ -90,9 +95,15 @@ function injectProductStructuredData(product, categoryName, stock) {
     name: product.name,
     sku: product.sku,
     category: categoryName,
-    description: product.description,
-    image: (product.images || []).map((img) => img.url),
-    offers: {
+    description: product.description || product.name,
+  };
+
+  if (Array.isArray(product.images) && product.images.length > 0) {
+    schema.image = product.images.map((img) => img.url);
+  }
+
+  if (product.price !== null) {
+    schema.offers = {
       "@type": "Offer",
       priceCurrency: "INR",
       price: String(product.price),
@@ -100,8 +111,8 @@ function injectProductStructuredData(product, categoryName, stock) {
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
       url: getCanonicalProductLink(product.sku),
-    },
-  };
+    };
+  }
 
   const script = document.createElement("script");
   script.id = "product-json-ld";
@@ -115,29 +126,17 @@ function renderProductDetail(product, categoryMap, settings) {
   if (!root) return;
 
   const categoryName = categoryMap.get(product.categoryId) || "Component";
-  const stock = deriveStockInfo(
-    product.stockQuantity,
-    settings.lowStockThreshold
-  );
-
-  const images =
-    Array.isArray(product.images) && product.images.length > 0
-      ? product.images
-      : [
-          {
-            url: "assets/images/products/accessories.jpg",
-            alt: product.name,
-          },
-        ];
+  const stock = deriveStockInfo(product.stockQuantity);
+  const images = Array.isArray(product.images) ? product.images : [];
+  const hasPrice = product.price !== null;
 
   document.title = `${product.name} (${product.sku}) | ${settings.shopName}`;
   const metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc) {
-    metaDesc.setAttribute("content", product.description.slice(0, 155));
-  }
-  const canonicalEl = document.querySelector('link[rel="canonical"]');
-  if (canonicalEl) {
-    canonicalEl.setAttribute("href", buildProductUrl(product.sku));
+    metaDesc.setAttribute(
+      "content",
+      (product.description || product.name).slice(0, 155)
+    );
   }
 
   injectProductStructuredData(product, categoryName, stock);
@@ -169,12 +168,16 @@ function renderProductDetail(product, categoryMap, settings) {
     `
     : "";
 
-  const bulkHtml =
-    Array.isArray(product.bulkPrices) && product.bulkPrices.length > 0
-      ? `
+  const hasBulkTiers =
+    hasPrice &&
+    Array.isArray(product.bulkPrices) &&
+    product.bulkPrices.length > 0;
+
+  const bulkHtml = hasBulkTiers
+    ? `
       <div class="detail-block">
         <h2 class="detail-block__title">Bulk Pricing Tiers ${
-          product.isDemo ? '<span class="badge badge--demo">DEMO</span>' : ""
+          product.isDemo ? '<span class="badge badge--demo">Demo</span>' : ""
         }</h2>
         <table class="data-table" id="bulk-tiers-table">
           <thead>
@@ -187,9 +190,11 @@ function renderProductDetail(product, categoryMap, settings) {
             ${product.bulkPrices
               .map(
                 (tier, idx) => `
-              <tr data-tier-index="${idx}" class="${idx === 0 ? "is-active-tier" : ""}">
+              <tr data-tier-index="${idx}" class="${
+                  idx === 0 ? "is-active-tier" : ""
+                }">
                 <td>${escapeHtml(formatTierRange(tier))}</td>
-                <td><strong>${formatINR(tier.price)}</strong> / pc</td>
+                <td><strong>${escapeHtml(formatINR(tier.price))}</strong> / pc</td>
               </tr>
             `
               )
@@ -198,7 +203,19 @@ function renderProductDetail(product, categoryMap, settings) {
         </table>
       </div>
     `
-      : "";
+    : "";
+
+  const mainMediaHtml =
+    images.length > 0
+      ? `<img
+          id="detail-main-image"
+          src="${escapeHtml(images[0].url)}"
+          alt="${escapeHtml(images[0].alt || product.name)}"
+          width="640"
+          height="480"
+          data-photo-fallback
+        />`
+      : renderPhotoPlaceholderHtml("Photo coming soon");
 
   const thumbsHtml =
     images.length > 1
@@ -214,7 +231,9 @@ function renderProductDetail(product, categoryMap, settings) {
             aria-pressed="${index === 0 ? "true" : "false"}"
             aria-label="View image ${index + 1} of ${images.length}"
           >
-            <img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.alt || product.name)}" width="72" height="54" />
+            <img src="${escapeHtml(img.url)}" alt="${escapeHtml(
+              img.alt || product.name
+            )}" width="72" height="54" data-photo-fallback />
           </button>
         `
           )
@@ -229,13 +248,36 @@ function renderProductDetail(product, categoryMap, settings) {
     disabledLabel: "WhatsApp (Not added yet)",
   });
 
+  const stockDetailText =
+    stock.quantity !== null && stock.quantity > 0
+      ? `In Stock (${stock.quantity} available)`
+      : stock.label;
+
+  const estimatorHtml = hasPrice
+    ? `
+      <div class="qty-estimator">
+        <label class="filter-label" for="enquiry-qty">Enquiry Qty:</label>
+        <div class="qty-stepper">
+          <button type="button" id="qty-dec" aria-label="Decrease quantity">&minus;</button>
+          <input id="enquiry-qty" type="number" min="1" max="999" value="1" aria-label="Enquiry quantity" />
+          <button type="button" id="qty-inc" aria-label="Increase quantity">+</button>
+        </div>
+        <div class="qty-estimator__summary" id="qty-estimate-text">
+          Est. 1 pc: <strong>${escapeHtml(formatINR(product.price))}</strong>
+        </div>
+      </div>
+    `
+    : "";
+
   root.innerHTML = `
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="index.html">Home</a>
       <span aria-hidden="true">/</span>
-      <a href="products.html">Products</a>
+      <a href="products.html">Catalogue</a>
       <span aria-hidden="true">/</span>
-      <a href="products.html?category=${encodeURIComponent(product.categoryId)}">${escapeHtml(categoryName)}</a>
+      <a href="products.html?category=${encodeURIComponent(
+        product.categoryId
+      )}">${escapeHtml(categoryName)}</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">${escapeHtml(product.sku)}</span>
     </nav>
@@ -243,13 +285,7 @@ function renderProductDetail(product, categoryMap, settings) {
     <div class="product-detail-layout">
       <div>
         <div class="gallery-main">
-          <img
-            id="detail-main-image"
-            src="${escapeHtml(images[0].url)}"
-            alt="${escapeHtml(images[0].alt || product.name)}"
-            width="640"
-            height="480"
-          />
+          ${mainMediaHtml}
         </div>
         ${thumbsHtml}
       </div>
@@ -257,32 +293,36 @@ function renderProductDetail(product, categoryMap, settings) {
       <div>
         <div class="detail-meta-row">
           <span class="badge badge--category">${escapeHtml(categoryName)}</span>
-          <span class="badge" style="background:var(--bg-surface);border:1px solid var(--border-subtle);color:var(--text-secondary);">SKU: ${escapeHtml(product.sku)}</span>
-          ${product.isDemo ? '<span class="badge badge--demo">DEMO DATA</span>' : ""}
+          <span class="sku-tag">SKU: ${escapeHtml(product.sku)}</span>
+          ${product.isDemo ? '<span class="badge badge--demo">Demo</span>' : ""}
         </div>
 
         <h1 class="detail-title">${escapeHtml(product.name)}</h1>
 
-        <p style="color:var(--text-secondary); margin-top:0;">${escapeHtml(product.description)}</p>
+        ${
+          product.description
+            ? `<p class="detail-description">${escapeHtml(
+                product.description
+              )}</p>`
+            : ""
+        }
 
         <div class="detail-order-card">
           <div class="detail-price-box">
-            <span class="detail-price" id="detail-unit-price">${formatINR(product.price)}</span>
-            <span class="badge ${stock.badgeClass}">${escapeHtml(stock.label)}</span>
-            ${product.isDemo ? '<span class="badge badge--demo">DEMO PRICE &amp; STOCK</span>' : ""}
+            <span class="detail-price" id="detail-unit-price">${escapeHtml(
+              formatINR(product.price)
+            )}</span>
+            <span class="stock-badge ${stock.badgeClass}">${escapeHtml(
+    stockDetailText
+  )}</span>
+            ${
+              product.isDemo && hasPrice
+                ? '<span class="badge badge--demo">Demo price</span>'
+                : ""
+            }
           </div>
 
-          <div class="qty-estimator">
-            <label class="filter-label" for="enquiry-qty" style="margin:0;">Enquiry Qty:</label>
-            <div class="qty-stepper">
-              <button type="button" id="qty-dec" aria-label="Decrease quantity">&minus;</button>
-              <input id="enquiry-qty" type="number" min="1" max="999" value="1" aria-label="Enquiry quantity" />
-              <button type="button" id="qty-inc" aria-label="Increase quantity">+</button>
-            </div>
-            <div class="qty-estimator__summary" id="qty-estimate-text">
-              Est. 1 pc: <strong>${formatINR(product.price)}</strong>
-            </div>
-          </div>
+          ${estimatorHtml}
 
           <div class="detail-actions">
             ${waControl}
@@ -305,7 +345,9 @@ function renderProductDetail(product, categoryMap, settings) {
     </div>
   `;
 
-  // Wire quantity bulk tier estimator
+  attachImageFallbacks(root);
+
+  // Quantity & bulk tier estimator
   const qtyInput = document.getElementById("enquiry-qty");
   const decBtn = document.getElementById("qty-dec");
   const incBtn = document.getElementById("qty-inc");
@@ -315,17 +357,26 @@ function renderProductDetail(product, categoryMap, settings) {
   const waBtn = document.getElementById("detail-wa-btn");
 
   const updateEstimate = () => {
-    const qty = Math.max(1, Math.min(999, Math.floor(Number(qtyInput?.value) || 1)));
+    if (!hasPrice) return;
+    const qty = Math.max(
+      1,
+      Math.min(999, Math.floor(Number(qtyInput?.value) || 1))
+    );
     if (qtyInput) qtyInput.value = String(qty);
 
     const { index, unitPrice } = resolveTierForQuantity(product, qty);
+    if (unitPrice === null) return;
     const total = unitPrice * qty;
 
     if (unitPriceEl) {
       unitPriceEl.textContent = formatINR(unitPrice);
     }
     if (estimateEl) {
-      estimateEl.innerHTML = `Est. ${qty} ${qty === 1 ? "pc" : "pcs"} (${formatINR(unitPrice)}/pc): <strong>${formatINR(total)}</strong>`;
+      estimateEl.innerHTML = `Est. ${qty} ${
+        qty === 1 ? "pc" : "pcs"
+      } (${escapeHtml(formatINR(unitPrice))}/pc): <strong>${escapeHtml(
+        formatINR(total)
+      )}</strong>`;
     }
     if (bulkTable) {
       bulkTable.querySelectorAll("[data-tier-index]").forEach((row) => {
@@ -357,7 +408,7 @@ function renderProductDetail(product, categoryMap, settings) {
     });
   }
 
-  // Wire image gallery thumbnail switching
+  // Thumbnail image switching
   const mainImg = document.getElementById("detail-main-image");
   const thumbBtns = root.querySelectorAll("[data-gallery-index]");
   thumbBtns.forEach((btn) => {
@@ -372,7 +423,7 @@ function renderProductDetail(product, categoryMap, settings) {
     });
   });
 
-  // Wire Share button
+  // Share button
   const shareBtn = document.getElementById("share-product-btn");
   if (shareBtn) {
     shareBtn.addEventListener("click", async () => {
@@ -404,12 +455,7 @@ function renderProductDetail(product, categoryMap, settings) {
   }
 }
 
-function renderRelatedProducts(
-  currentProduct,
-  allProducts,
-  categoryMap,
-  lowStockThreshold
-) {
+function renderRelatedProducts(currentProduct, allProducts) {
   const section = document.getElementById("related-products-section");
   const grid = document.getElementById("related-products-grid");
   if (!section || !grid) return;
@@ -428,9 +474,7 @@ function renderRelatedProducts(
   }
 
   section.hidden = false;
-  grid.innerHTML = related
-    .map((p) => renderProductCardHtml(p, categoryMap, lowStockThreshold))
-    .join("");
+  renderProductGrid(grid, related);
 }
 
 async function initProductDetailPage() {
@@ -474,12 +518,7 @@ async function initProductDetailPage() {
 
     const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
     renderProductDetail(product, categoryMap, settings);
-    renderRelatedProducts(
-      product,
-      allProducts,
-      categoryMap,
-      settings.lowStockThreshold
-    );
+    renderRelatedProducts(product, allProducts);
   } catch (error) {
     console.error("Failed to load product detail:", error);
     renderErrorState(

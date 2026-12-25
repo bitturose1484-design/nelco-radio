@@ -8,7 +8,7 @@
       name="description"
       content="View component specifications, INR pricing, stock status, and bulk pricing tiers at Nelco Radio, Dumka."
     />
-    <link rel="canonical" href="product.html" />
+    <!-- Production SEO: add <link rel="canonical" href="https://YOUR_DOMAIN/product.html" /> once live domain is configured -->
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
 
     <meta property="og:type" content="product" />
@@ -67,7 +67,7 @@
               class="retail-search__input"
               type="search"
               name="q"
-              placeholder="Search Arduino, ESP32, sensors, motors..."
+              placeholder="Search Arduino, ESP32, sensors, SKU..."
             />
             <button class="retail-search__btn" type="submit">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
@@ -102,21 +102,13 @@
           </nav>
         </div>
       </div>
-
-      <nav class="dept-bar" aria-label="Component departments">
-        <div class="container">
-          <div id="dept-bar-list" class="dept-bar__scroll">
-            <a class="dept-pill" href="products.html">All Parts</a>
-          </div>
-        </div>
-      </nav>
     </header>
 
     <main id="main-content">
       <section class="section" aria-label="Product details">
         <div class="container" id="product-detail-root">
           <div class="state-box">
-            <p class="state-box__text" style="margin-bottom:0;">Loading product specifications...</p>
+            <p class="state-box__text loading-note">Loading product specifications...</p>
           </div>
         </div>
       </section>
@@ -145,14 +137,14 @@
         <div class="footer-grid">
           <div>
             <img
+              class="footer-brand-logo"
               src="assets/logo/nelco-logo.svg"
               alt="Nelco Radio"
               width="190"
               height="38"
-              style="margin-bottom:0.65rem;"
             />
-            <p style="color:var(--text-secondary); font-size:0.88rem; margin:0; max-width:34ch;">
-              Your Local Hub for Electronics &amp; Robotics Components in Dumka, Jharkhand.
+            <p class="footer-tagline" data-config-text="tagline">
+              Your Local Hub for Electronics &amp; Robotics Components
             </p>
           </div>
 
@@ -160,36 +152,24 @@
             <h3 class="footer-heading">Navigation</h3>
             <ul class="footer-links">
               <li><a href="index.html">Home</a></li>
-              <li><a href="products.html">Product Catalogue</a></li>
-              <li><a href="contact.html">Contact &amp; Location</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 class="footer-heading">Top Categories</h3>
-            <ul class="footer-links">
-              <li><a href="products.html?category=boards-microcontrollers">Boards &amp; Microcontrollers</a></li>
-              <li><a href="products.html?category=wireless-modules">Wireless Modules</a></li>
-              <li><a href="products.html?category=sensors">Sensors</a></li>
-              <li><a href="products.html?category=motors-wheels">Motors &amp; Wheels</a></li>
+              <li><a href="products.html">Catalogue</a></li>
+              <li><a href="contact.html">Contact</a></li>
             </ul>
           </div>
 
           <div>
             <h3 class="footer-heading">Store Info</h3>
             <ul class="footer-links">
-              <li id="footer-address" style="color:var(--text-secondary); font-size:0.88rem;">
-                Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India
-              </li>
-              <li id="footer-phone" style="color:var(--text-muted); font-size:0.85rem;">Phone: Not added yet</li>
-              <li id="footer-hours" style="color:var(--text-muted); font-size:0.85rem;">Hours: Not added yet</li>
+              <li id="footer-address" class="footer-info-text"></li>
+              <li id="footer-phone" class="footer-info-muted"></li>
+              <li id="footer-hours" class="footer-info-muted"></li>
             </ul>
           </div>
         </div>
 
         <div class="footer-bottom">
-          <span>&copy; <span id="footer-year"></span> Nelco Radio. All rights reserved.</span>
-          <span>Phase 1 Storefront • Demo prices &amp; stock labelled DEMO • WhatsApp enquiries only</span>
+          <span>&copy; <span id="footer-year"></span> <span data-config-text="shopName">Nelco Radio</span>. All rights reserved.</span>
+          <span>Phase 1 Storefront • Demo prices &amp; stock labelled Demo</span>
         </div>
       </div>
     </footer>

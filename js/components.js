@@ -1,109 +1,93 @@
 /**
- * Nelco Radio — Shared UI Components & Retail Chrome Initializer
+ * Nelco Radio — Shared UI Components & Storefront Chrome
  *
- * Centralizes reusable rendering for clean retail product cards, delivery section
- * visibility, department quick-nav strip, header search, mobile drawer, and
- * contact card summary.
+ * Centralizes reusable rendering for minimal clickable product cards,
+ * delivery section (Contact page only), header search & mobile menu,
+ * store contact summary, and config-driven text hydration.
  */
 
 import { getShopConfig } from "./config.js";
 import { getCategories } from "./data-service.js";
 import {
+  attachImageFallbacks,
   buildProductUrl,
   deriveStockInfo,
   escapeHtml,
   formatINR,
   getIconSvg,
+  renderPhotoPlaceholderHtml,
 } from "./utils.js";
 import { renderWhatsAppControlHtml } from "./whatsapp.js";
 
 /**
- * Returns the lowest bulk unit price if bulk tiers exist and discount below base price.
+ * Renders a minimal, fully clickable product card containing ONLY:
+ * 1. Product image (or "Photo coming soon" placeholder)
+ * 2. Product name (clamped to 2 lines)
+ * 3. Price with a small "Demo" label
+ * 4. Derived stock status ("In Stock" / "Out of Stock")
+ *
  * @param {object} product
- * @returns {number | null}
- */
-function getLowestBulkPrice(product) {
-  if (!Array.isArray(product.bulkPrices) || !product.bulkPrices.length) {
-    return null;
-  }
-  const prices = product.bulkPrices
-    .map((t) => Number(t.price))
-    .filter((p) => Number.isFinite(p) && p > 0);
-  if (!prices.length) return null;
-  const lowest = Math.min(...prices);
-  return lowest < Number(product.price) ? lowest : null;
-}
-
-/**
- * Renders a clean light-theme product card with large unobstructed image,
- * clear INR price, category, stock availability, and action buttons.
- * @param {object} product
- * @param {Map<string, string>} categoryMap
- * @param {number} lowStockThreshold
  * @returns {string}
  */
-export function renderProductCardHtml(product, categoryMap, lowStockThreshold = 5) {
+export function renderProductCardHtml(product) {
   const detailUrl = buildProductUrl(product.sku);
-  const categoryName = categoryMap.get(product.categoryId) || "Component";
-  const stock = deriveStockInfo(product.stockQuantity, lowStockThreshold);
+  const stock = deriveStockInfo(product.stockQuantity);
   const primaryImage =
     Array.isArray(product.images) && product.images.length > 0
       ? product.images[0]
-      : { url: "assets/images/products/accessories.jpg", alt: product.name };
+      : null;
 
-  const demoBadge = product.isDemo
-    ? `<span class="badge badge--demo" title="Sample demonstration price and stock">DEMO</span>`
-    : "";
+  const mediaContent = primaryImage
+    ? `<img
+        src="${escapeHtml(primaryImage.url)}"
+        alt="${escapeHtml(primaryImage.alt || product.name)}"
+        loading="lazy"
+        decoding="async"
+        width="400"
+        height="400"
+        data-photo-fallback
+      />`
+    : renderPhotoPlaceholderHtml("Photo coming soon");
 
-  const lowestBulk = getLowestBulkPrice(product);
+  const priceText = formatINR(product.price);
+  const demoTag =
+    product.isDemo && product.price !== null
+      ? `<span class="badge badge--demo">Demo</span>`
+      : "";
 
   return `
-    <article class="product-card" data-sku="${escapeHtml(product.sku)}">
-      <a class="product-card__media" href="${detailUrl}" aria-label="View details for ${escapeHtml(product.name)}">
-        <img
-          src="${escapeHtml(primaryImage.url)}"
-          alt="${escapeHtml(primaryImage.alt || product.name)}"
-          loading="lazy"
-          decoding="async"
-          width="400"
-          height="300"
-        />
-      </a>
+    <a class="product-card" href="${detailUrl}" data-sku="${escapeHtml(product.sku)}">
+      <div class="product-card__media">
+        ${mediaContent}
+      </div>
       <div class="product-card__body">
-        <div class="product-card__top-meta">
-          <span class="product-card__cat">${escapeHtml(categoryName)}</span>
-          ${demoBadge}
-        </div>
-        <h3 class="product-card__title">
-          <a href="${detailUrl}">${escapeHtml(product.name)}</a>
-        </h3>
-        <div class="product-card__stock-row">
-          <span class="badge ${stock.badgeClass}">${escapeHtml(stock.label)}</span>
-        </div>
+        <h3 class="product-card__title">${escapeHtml(product.name)}</h3>
         <div class="product-card__price-row">
-          <span class="product-card__price">${formatINR(product.price)}</span>
-          ${
-            lowestBulk !== null
-              ? `<span class="product-card__bulk-hint">Bulk ${formatINR(lowestBulk)}+</span>`
-              : ""
-          }
+          <span class="product-card__price">${escapeHtml(priceText)}</span>
+          ${demoTag}
         </div>
-        <div class="product-card__actions">
-          <a class="btn btn--secondary btn--sm" href="${detailUrl}">View Details</a>
-          ${renderWhatsAppControlHtml(product, {
-            sizeClass: "btn--sm",
-            label: "Enquire",
-            disabledLabel: "Enquire",
-          })}
+        <div class="product-card__stock-row">
+          <span class="stock-badge ${stock.badgeClass}">${escapeHtml(stock.label)}</span>
         </div>
       </div>
-    </article>
+    </a>
   `;
 }
 
 /**
- * Renders or hides the delivery information section strictly based on settings.
- * Hides the entire section when deliveryEnabled is false.
+ * Renders a list of product cards into a grid container and binds image fallbacks.
+ * @param {HTMLElement | null} gridEl
+ * @param {Array<object>} products
+ */
+export function renderProductGrid(gridEl, products) {
+  if (!gridEl) return;
+  gridEl.innerHTML = products.map((p) => renderProductCardHtml(p)).join("");
+  attachImageFallbacks(gridEl);
+}
+
+/**
+ * Renders or hides the delivery information section on the Contact page.
+ * Completely hides the section when deliveryEnabled is false.
  * @param {HTMLElement | null} sectionEl
  * @param {object} [configOverride]
  */
@@ -121,21 +105,21 @@ export function renderDeliverySection(sectionEl, configOverride) {
   const rulesText =
     config.deliveryRules && config.deliveryRules.trim()
       ? config.deliveryRules.trim()
-      : "Delivery rules have not been added yet.";
+      : "Delivery terms have not been added yet.";
 
   sectionEl.innerHTML = `
     <div class="container">
       <div class="panel delivery-banner">
         <div class="delivery-banner__body">
           <div class="detail-meta-row">
-            <span class="section-eyebrow" style="margin-bottom:0;">Delivery &amp; Pickup Information</span>
+            <span class="section-eyebrow">Delivery Information</span>
             ${
               config.dataMode === "demo"
-                ? '<span class="badge badge--demo">DEMO</span>'
+                ? '<span class="badge badge--demo">Demo</span>'
                 : ""
             }
           </div>
-          <h2 class="section-title" style="margin-top:0.2rem;">Store Pickup &amp; Delivery Terms</h2>
+          <h2 class="section-title">Store Pickup &amp; Delivery</h2>
           <p class="section-subtitle">${escapeHtml(rulesText)}</p>
         </div>
         <div>
@@ -150,68 +134,47 @@ export function renderDeliverySection(sectionEl, configOverride) {
 }
 
 /**
- * Hydrates the horizontal department quick-nav strip and header search category dropdown.
+ * Populates the header search category dropdown and keeps search inputs in sync with URL.
  */
-async function hydrateDepartmentBarAndSearch() {
-  const deptNav = document.getElementById("dept-bar-list");
+async function hydrateHeaderSearch() {
   const headerCatSelect = document.getElementById("header-search-category");
+  const headerInput = document.getElementById("header-search-input");
 
-  if (!deptNav && !headerCatSelect) return;
+  const currentParams = new URLSearchParams(window.location.search);
+  const urlQ = currentParams.get("q");
+  const urlCat = currentParams.get("category");
+
+  if (headerInput && urlQ) {
+    headerInput.value = urlQ;
+  }
+
+  if (!headerCatSelect) return;
 
   try {
     const categories = await getCategories();
-    const activeCat =
-      new URLSearchParams(window.location.search).get("category") || "all";
+    headerCatSelect.innerHTML = [
+      `<option value="all">All Categories</option>`,
+      ...categories.map(
+        (cat) =>
+          `<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</option>`
+      ),
+    ].join("");
 
-    if (deptNav) {
-      const links = [
-        `<a class="dept-pill${
-          activeCat === "all" && window.location.pathname.endsWith("products.html")
-            ? " is-active"
-            : ""
-        }" href="products.html">All Parts</a>`,
-        ...categories.map(
-          (cat) => `
-          <a class="dept-pill${
-            activeCat === cat.id ? " is-active" : ""
-          }" href="products.html?category=${encodeURIComponent(cat.id)}">
-            ${escapeHtml(cat.name)}
-          </a>
-        `
-        ),
-      ];
-      deptNav.innerHTML = links.join("");
-    }
-
-    if (headerCatSelect) {
-      headerCatSelect.innerHTML = [
-        `<option value="all">All Categories</option>`,
-        ...categories.map(
-          (cat) =>
-            `<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</option>`
-        ),
-      ].join("");
-
-      const currentParams = new URLSearchParams(window.location.search);
-      const urlQ = currentParams.get("q");
-      const urlCat = currentParams.get("category");
-      const headerInput = document.getElementById("header-search-input");
-      if (headerInput && urlQ) headerInput.value = urlQ;
-      if (urlCat && categories.some((c) => c.id === urlCat)) {
-        headerCatSelect.value = urlCat;
-      }
+    if (urlCat && categories.some((c) => c.id === urlCat)) {
+      headerCatSelect.value = urlCat;
     }
   } catch {
-    // Non-fatal fallback
+    // Keep default "All Categories" option if fetch fails
   }
 }
 
 /**
- * Initializes shared navigation toggle, header search redirect, department bar, and footer fields.
+ * Initializes shared navigation toggle, header search redirect, and config-driven chrome text.
  */
 export function initSharedChrome() {
   const config = getShopConfig();
 
+  // Mobile navigation drawer toggle
   const navToggle = document.getElementById("nav-toggle");
   const siteNav = document.getElementById("site-nav");
   if (navToggle && siteNav) {
@@ -237,6 +200,7 @@ export function initSharedChrome() {
     });
   }
 
+  // Search redirect from Header search bar -> products.html
   document.querySelectorAll("[data-search-redirect]").forEach((form) => {
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -254,7 +218,15 @@ export function initSharedChrome() {
     });
   });
 
-  hydrateDepartmentBarAndSearch();
+  hydrateHeaderSearch();
+
+  // Hydrate store details across shared elements from js/config.js
+  document.querySelectorAll("[data-config-text]").forEach((el) => {
+    const key = el.getAttribute("data-config-text");
+    if (key && key in config && config[key]) {
+      el.textContent = String(config[key]);
+    }
+  });
 
   const yearEl = document.getElementById("footer-year");
   if (yearEl) {
@@ -282,12 +254,17 @@ export function initSharedChrome() {
 }
 
 /**
- * Renders store contact summary controls (Address, Hours, Phone, WhatsApp, Directions).
+ * Renders store contact details (Address, Hours, Phone, WhatsApp, Directions).
  * Shows "Not added yet" and disables Call/WhatsApp buttons when numbers are missing.
  * @param {HTMLElement | null} containerEl
  * @param {object} [configOverride]
+ * @param {{ compact?: boolean }} [options]
  */
-export function renderShopContactSummary(containerEl, configOverride) {
+export function renderShopContactSummary(
+  containerEl,
+  configOverride,
+  options = {}
+) {
   if (!containerEl) return;
   const config = configOverride || getShopConfig();
   const hasPhone = Boolean(config.phone && config.phone.trim());
@@ -305,6 +282,10 @@ export function renderShopContactSummary(containerEl, configOverride) {
     label: "WhatsApp",
     disabledLabel: "WhatsApp (Not added yet)",
   });
+
+  const contactPageLink = options.compact
+    ? `<a class="btn btn--ghost" href="contact.html">Contact &amp; Map</a>`
+    : "";
 
   containerEl.innerHTML = `
     <div class="info-list">
@@ -338,7 +319,7 @@ export function renderShopContactSummary(containerEl, configOverride) {
         </div>
       </div>
       <div class="info-row">
-        <span class="info-row__icon" style="color:var(--whatsapp-green);">${getIconSvg("whatsapp")}</span>
+        <span class="info-row__icon info-row__icon--whatsapp">${getIconSvg("whatsapp")}</span>
         <div>
           <div class="info-row__label">WhatsApp</div>
           <div class="info-row__value">${
@@ -349,13 +330,14 @@ export function renderShopContactSummary(containerEl, configOverride) {
         </div>
       </div>
     </div>
-    <div class="hero-actions" style="margin-top:1.15rem;">
+    <div class="contact-actions">
       <a class="btn btn--primary" href="${escapeHtml(config.mapsLink)}" target="_blank" rel="noopener noreferrer">
         ${getIconSvg("mapPin")}
         <span>Directions</span>
       </a>
       ${callControl}
       ${waControl}
+      ${contactPageLink}
     </div>
   `;
 }
