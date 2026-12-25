@@ -9,6 +9,7 @@
       content="Nelco Radio — Your Local Hub for Electronics & Robotics Components at Thana Road, Near Sona Hotel, Dumka, Jharkhand. Arduino, ESP32, sensors, motors, batteries, and project parts."
     />
     <!-- Production SEO: add <link rel="canonical" href="https://YOUR_DOMAIN/index.html" /> once live domain is configured -->
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
 
     <meta property="og:type" content="website" />
@@ -19,12 +20,10 @@
     />
     <meta property="og:image" content="assets/images/og-share.jpg" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" as="image" href="assets/images/hero-workbench.webp" fetchpriority="high" />
+    <link rel="modulepreload" href="js/main.js" />
+    <link rel="modulepreload" href="js/data-service.js" />
+    <link rel="modulepreload" href="js/components.js" />
 
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
@@ -142,10 +141,12 @@
 
             <div class="hero-banner__media">
               <img
-                src="assets/images/hero-workbench.jpg"
+                src="assets/images/hero-workbench.webp"
                 alt="Arduino board, ESP32 module, ultrasonic sensor, DC motor, breadboard and jumper wires"
-                width="1200"
-                height="675"
+                width="960"
+                height="540"
+                fetchpriority="high"
+                decoding="async"
               />
             </div>
           </div>

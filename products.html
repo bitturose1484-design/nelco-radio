@@ -9,6 +9,7 @@
       content="Search and filter Arduino, ESP32, NRF modules, sensors, DC motors, 18650 batteries, motor drivers, and robotics components at Nelco Radio, Dumka."
     />
     <!-- Production SEO: add <link rel="canonical" href="https://YOUR_DOMAIN/products.html" /> once live domain is configured -->
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
 
     <meta property="og:type" content="website" />
@@ -19,12 +20,9 @@
     />
     <meta property="og:image" content="assets/images/og-share.jpg" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="modulepreload" href="js/products.js" />
+    <link rel="modulepreload" href="js/data-service.js" />
+    <link rel="modulepreload" href="js/components.js" />
 
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
@@ -172,6 +170,33 @@
                   <option value="in-stock">In Stock Only</option>
                   <option value="out-of-stock">Out of Stock Only</option>
                 </select>
+              </div>
+
+              <div class="filter-group">
+                <span class="filter-label">Price Range (₹)</span>
+                <div class="price-range-row">
+                  <label class="sr-only" for="filter-min-price">Minimum price in INR</label>
+                  <input
+                    id="filter-min-price"
+                    class="input-control"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    placeholder="Min ₹"
+                  />
+                  <span class="price-range-sep" aria-hidden="true">–</span>
+                  <label class="sr-only" for="filter-max-price">Maximum price in INR</label>
+                  <input
+                    id="filter-max-price"
+                    class="input-control"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    placeholder="Max ₹"
+                  />
+                </div>
               </div>
 
               <button id="clear-filters-btn" class="btn btn--ghost btn--full" type="button">

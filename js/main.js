@@ -1,13 +1,13 @@
 /**
- * Nelco Radio — Home Page Controller (Phase 1)
+ * Nelco Radio — Home Page Controller (Stage 1)
  *
- * Strictly renders the requested Home page sections:
- * 1. Header (managed in HTML + initSharedChrome)
- * 2. Small hero section
- * 3. Category grid (8 categories, clickable)
- * 4. Four featured products
- * 5. Four new arrivals (newest by publication date, avoiding overlap with featured)
- * 6. Compact address and contact block
+ * Renders the Homepage sections in clean order:
+ * 1. Header & integrated Search
+ * 2. Compact Hero section
+ * 3. Category grid (enabled categories, clickable)
+ * 4. Four Featured Products (published & with valid images only)
+ * 5. Four New Arrivals (ordered by publishedAt, valid images only, non-overlapping)
+ * 6. Compact Address & Verified Contact block
  * 7. Footer
  */
 
@@ -23,9 +23,20 @@ import {
 } from "./components.js";
 import { escapeHtml, getIconSvg } from "./utils.js";
 
+// Pre-start data fetches immediately while DOM finishes parsing
+const initialDataPromise = Promise.all([
+  getCategories(),
+  getPublishedProducts(),
+]);
+
 function renderCategories(categories, products) {
   const grid = document.getElementById("home-categories-grid");
   if (!grid) return;
+
+  if (!categories.length) {
+    grid.innerHTML = `<div class="state-box state-box--full"><p class="state-box__text">No active product categories available yet.</p></div>`;
+    return;
+  }
 
   const counts = new Map();
   for (const prod of products) {
@@ -48,40 +59,94 @@ function renderCategories(categories, products) {
     .join("");
 }
 
+function hasValidImage(product) {
+  return (
+    Array.isArray(product.images) &&
+    product.images.length > 0 &&
+    typeof product.images[0]?.url === "string" &&
+    product.images[0].url.trim().length > 0
+  );
+}
+
 function renderFeaturedAndArrivals(products) {
   const featuredGrid = document.getElementById("featured-products-grid");
   const arrivalsGrid = document.getElementById("new-arrivals-grid");
 
-  const featuredFour = products.filter((p) => p.featured === true).slice(0, 4);
+  // Homepage Sections 5.1: only published products with valid product images qualify
+  const imageBacked = products.filter(
+    (p) => p.status === "published" && hasValidImage(p)
+  );
+
+  const featuredFour = imageBacked
+    .filter((p) => p.featured === true)
+    .slice(0, 4);
   const featuredSkus = new Set(featuredFour.map((p) => p.sku));
 
   if (featuredGrid) {
     if (!featuredFour.length) {
-      featuredGrid.innerHTML = `<div class="state-box state-box--full"><p class="state-box__text">No featured products configured yet.</p></div>`;
+      featuredGrid.innerHTML = `<div class="state-box state-box--full"><p class="state-box__text">No featured products with verified photos are available yet.</p></div>`;
     } else {
-      renderProductGrid(featuredGrid, featuredFour);
+      renderProductGrid(featuredGrid, featuredFour, { eagerCount: 4 });
     }
   }
 
   if (arrivalsGrid) {
-    const sortedByNewest = [...products].sort(
-      (a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0)
+    const sortedByPublishedAt = [...imageBacked].sort(
+      (a, b) =>
+        Date.parse(b.publishedAt || b.createdAt || 0) -
+        Date.parse(a.publishedAt || a.createdAt || 0)
     );
-    const nonDuplicate = sortedByNewest.filter((p) => !featuredSkus.has(p.sku));
-    const arrivalsFour =
-      nonDuplicate.length >= 4
-        ? nonDuplicate.slice(0, 4)
-        : sortedByNewest.slice(0, 4);
+    const nonDuplicate = sortedByPublishedAt.filter(
+      (p) => !featuredSkus.has(p.sku)
+    );
+    const arrivalsFour = (
+      nonDuplicate.length > 0 ? nonDuplicate : sortedByPublishedAt
+    ).slice(0, 4);
 
     if (!arrivalsFour.length) {
-      arrivalsGrid.innerHTML = `<div class="state-box state-box--full"><p class="state-box__text">No products available yet.</p></div>`;
+      arrivalsGrid.innerHTML = `<div class="state-box state-box--full"><p class="state-box__text">No newly arrived products with verified photos are available yet.</p></div>`;
     } else {
       renderProductGrid(arrivalsGrid, arrivalsFour);
     }
   }
 }
 
-async function initHomepage() {
+async function loadHomepageSections(usePrefetched = true) {
+  const featuredGrid = document.getElementById("featured-products-grid");
+  const arrivalsGrid = document.getElementById("new-arrivals-grid");
+  const categoriesGrid = document.getElementById("home-categories-grid");
+
+  try {
+    const [categories, products] = usePrefetched
+      ? await initialDataPromise
+      : await Promise.all([getCategories(), getPublishedProducts()]);
+
+    renderCategories(categories, products);
+    renderFeaturedAndArrivals(products);
+  } catch (error) {
+    console.error("Failed to load homepage data:", error);
+    const errorHtml = `
+      <div class="state-box state-box--full" role="alert">
+        <h3 class="state-box__title">Unable to load storefront data</h3>
+        <p class="state-box__text">We could not load products right now. Please try again.</p>
+        <button type="button" class="btn btn--primary" data-home-retry>Retry</button>
+      </div>
+    `;
+    if (categoriesGrid) {
+      categoriesGrid.innerHTML = `<div class="state-box state-box--full" role="alert"><p class="state-box__text">Unable to load categories.</p></div>`;
+    }
+    if (featuredGrid) featuredGrid.innerHTML = errorHtml;
+    if (arrivalsGrid) arrivalsGrid.innerHTML = errorHtml;
+
+    document.querySelectorAll("[data-home-retry]").forEach((btn) => {
+      btn.addEventListener("click", () => loadHomepageSections(false), {
+        once: true,
+      });
+    });
+  }
+}
+
+function initHomepage() {
   initSharedChrome();
   const settings = getPublicSettings();
 
@@ -91,27 +156,7 @@ async function initHomepage() {
     { compact: true }
   );
 
-  try {
-    const [categories, products] = await Promise.all([
-      getCategories(),
-      getPublishedProducts(),
-    ]);
-
-    renderCategories(categories, products);
-    renderFeaturedAndArrivals(products);
-  } catch (error) {
-    console.error("Failed to load homepage data:", error);
-    const featuredGrid = document.getElementById("featured-products-grid");
-    const arrivalsGrid = document.getElementById("new-arrivals-grid");
-    const errorHtml = `
-      <div class="state-box state-box--full" role="alert">
-        <h3 class="state-box__title">Unable to load catalogue data</h3>
-        <p class="state-box__text">Please refresh the page or check that local demo data is accessible.</p>
-      </div>
-    `;
-    if (featuredGrid) featuredGrid.innerHTML = errorHtml;
-    if (arrivalsGrid) arrivalsGrid.innerHTML = errorHtml;
-  }
+  loadHomepageSections(true);
 }
 
 if (document.readyState === "loading") {

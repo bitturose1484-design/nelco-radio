@@ -1,13 +1,19 @@
 /**
  * Nelco Radio — WhatsApp Enquiry System
  *
- * Generates properly formatted, URL-encoded WhatsApp enquiry links when a valid
- * WhatsApp number is configured in shop settings. Disables WhatsApp buttons
- * cleanly whenever no valid number is configured.
+ * Generates URL-encoded WhatsApp enquiry links when a valid business WhatsApp
+ * number is configured. Includes product name, SKU, formatted price (when
+ * available), optional requested quantity, and canonical product URL.
  */
 
 import { getShopConfig } from "./config.js";
-import { buildProductUrl, getIconSvg, normalizeSku } from "./utils.js";
+import {
+  buildProductUrl,
+  formatINR,
+  getIconSvg,
+  normalizeSku,
+  parseValidPrice,
+} from "./utils.js";
 
 /**
  * Validates and normalizes a WhatsApp phone number to international digits only.
@@ -35,7 +41,7 @@ export function isWhatsAppConfigured(configOverride) {
 }
 
 /**
- * Builds the canonical shareable URL for a product.
+ * Builds the shareable URL for a product.
  * @param {string} sku
  * @param {string} [originBase]
  * @returns {string}
@@ -45,7 +51,12 @@ export function getCanonicalProductLink(sku, originBase) {
   if (originBase) {
     return `${originBase.replace(/\/$/, "")}/${relative}`;
   }
-  if (typeof window !== "undefined" && window.location && window.location.origin && window.location.origin !== "null") {
+  if (
+    typeof window !== "undefined" &&
+    window.location &&
+    window.location.origin &&
+    window.location.origin !== "null"
+  ) {
     const dir = window.location.pathname.replace(/\/[^/]*$/, "");
     return `${window.location.origin}${dir}/${relative}`;
   }
@@ -54,22 +65,27 @@ export function getCanonicalProductLink(sku, originBase) {
 
 /**
  * Creates a WhatsApp enquiry message containing Shop Name, Product Name, SKU,
- * optional requested quantity, and Product URL.
+ * Price (if available), optional requested quantity, and Product URL.
  * @param {object} product
  * @param {object} [configOverride]
  * @param {string} [originBase]
  * @param {number} [quantity]
+ * @param {number | null} [unitPriceOverride]
  * @returns {string}
  */
 export function buildProductEnquiryMessage(
   product,
   configOverride,
   originBase,
-  quantity
+  quantity,
+  unitPriceOverride
 ) {
   const config = configOverride || getShopConfig();
   const sku = normalizeSku(product.sku);
   const productUrl = getCanonicalProductLink(sku, originBase);
+  const effectivePrice = parseValidPrice(
+    unitPriceOverride !== undefined ? unitPriceOverride : product.price
+  );
 
   const lines = [
     `Hello ${config.shopName},`,
@@ -77,6 +93,11 @@ export function buildProductEnquiryMessage(
     `Product: ${product.name}`,
     `SKU: ${sku}`,
   ];
+  if (effectivePrice !== null) {
+    lines.push(
+      `Price: ${formatINR(effectivePrice)}${product.isDemo ? " (Demo)" : ""}`
+    );
+  }
   if (Number.isFinite(Number(quantity)) && Number(quantity) > 1) {
     lines.push(`Requested Qty: ${Math.floor(Number(quantity))} pcs`);
   }
@@ -90,19 +111,27 @@ export function buildProductEnquiryMessage(
  * @param {object} [configOverride]
  * @param {string} [originBase]
  * @param {number} [quantity]
+ * @param {number | null} [unitPriceOverride]
  * @returns {{ enabled: boolean, url: string, message: string, reason: string }}
  */
 export function buildWhatsAppEnquiry(
   product = null,
   configOverride,
   originBase,
-  quantity
+  quantity,
+  unitPriceOverride
 ) {
   const config = configOverride || getShopConfig();
   const cleanNumber = sanitizeWhatsAppNumber(config.whatsappNumber);
 
   const message = product
-    ? buildProductEnquiryMessage(product, config, originBase, quantity)
+    ? buildProductEnquiryMessage(
+        product,
+        config,
+        originBase,
+        quantity,
+        unitPriceOverride
+      )
     : `Hello ${config.shopName}, I would like to enquire about electronics and robotics components.`;
 
   if (!cleanNumber) {
@@ -110,7 +139,7 @@ export function buildWhatsAppEnquiry(
       enabled: false,
       url: "",
       message,
-      reason: "Not added yet",
+      reason: "Store WhatsApp number is not configured yet",
     };
   }
 
@@ -125,7 +154,7 @@ export function buildWhatsAppEnquiry(
 /**
  * Renders a WhatsApp enquiry link when configured or a disabled button when unconfigured.
  * @param {object | null} product
- * @param {{ fullWidth?: boolean, label?: string, disabledLabel?: string, sizeClass?: string, quantity?: number, id?: string }} [options]
+ * @param {{ fullWidth?: boolean, label?: string, disabledLabel?: string, sizeClass?: string, quantity?: number, unitPrice?: number | null, id?: string }} [options]
  * @returns {string}
  */
 export function renderWhatsAppControlHtml(product = null, options = {}) {
@@ -133,7 +162,8 @@ export function renderWhatsAppControlHtml(product = null, options = {}) {
     product,
     undefined,
     undefined,
-    options.quantity
+    options.quantity,
+    options.unitPrice
   );
   const fullClass = options.fullWidth ? " btn--full" : "";
   const sizeClass = options.sizeClass ? ` ${options.sizeClass}` : "";
@@ -142,8 +172,8 @@ export function renderWhatsAppControlHtml(product = null, options = {}) {
 
   if (!enquiry.enabled) {
     const disabledLabel =
-      options.disabledLabel || options.label || "WhatsApp (Not added yet)";
-    return `<button${idAttr} type="button" class="btn btn--whatsapp${sizeClass}${fullClass}" disabled aria-disabled="true" title="WhatsApp number not added yet">${icon}<span>${disabledLabel}</span></button>`;
+      options.disabledLabel || options.label || "WhatsApp Unavailable";
+    return `<button${idAttr} type="button" class="btn btn--whatsapp${sizeClass}${fullClass}" disabled aria-disabled="true" title="WhatsApp number not configured yet">${icon}<span>${disabledLabel}</span></button>`;
   }
 
   const activeLabel = options.label || "WhatsApp Enquiry";

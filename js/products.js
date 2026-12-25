@@ -1,9 +1,11 @@
 /**
  * Nelco Radio — Product Catalogue Controller (products.html)
  *
- * Implements horizontally scrollable category chips (Catalogue page only),
- * desktop sidebar category list, active filter chips, search by name or SKU,
- * stock availability filter, price & recent sorting, clear filters, and Load More.
+ * High-performance catalogue experience:
+ * - Event-delegated horizontal category chips (Catalogue page only) & sidebar list
+ * - Search by name or SKU, Category filter, Stock filter, Price range filter, Sorting
+ * - Full URL query-param state sync with History pushState + popstate Back/Forward support
+ * - Append-only Load More pagination (prevents image flicker) & scroll position restoration
  */
 
 import {
@@ -11,8 +13,18 @@ import {
   getPublicSettings,
   getPublishedProducts,
 } from "./data-service.js";
-import { initSharedChrome, renderProductGrid } from "./components.js";
-import { escapeHtml } from "./utils.js";
+import {
+  initSharedChrome,
+  renderProductCardHtml,
+  renderProductGrid,
+} from "./components.js";
+import { attachImageFallbacks, escapeHtml } from "./utils.js";
+
+const SCROLL_STATE_KEY = "nr_catalogue_scroll_state";
+const initialDataPromise = Promise.all([
+  getCategories(),
+  getPublishedProducts(),
+]);
 
 const state = {
   allProducts: [],
@@ -20,38 +32,74 @@ const state = {
   categoryMap: new Map(),
   pageSize: 8,
   visibleCount: 8,
+  renderedSkus: [],
   filters: {
     q: "",
     category: "all",
     stock: "all",
+    minPrice: "",
+    maxPrice: "",
     sort: "recent",
   },
 };
+
+function sanitizePriceFilter(rawVal) {
+  if (rawVal === null || rawVal === undefined) return "";
+  const trimmed = String(rawVal).trim();
+  if (!trimmed) return "";
+  const num = Number(trimmed);
+  if (!Number.isFinite(num) || num < 0) return "";
+  return String(Math.floor(num));
+}
 
 function readFiltersFromUrl() {
   const params = new URLSearchParams(window.location.search);
   state.filters.q = (params.get("q") || "").trim();
   state.filters.category = params.get("category") || "all";
   state.filters.stock = params.get("stock") || "all";
+  state.filters.minPrice = sanitizePriceFilter(params.get("minPrice"));
+  state.filters.maxPrice = sanitizePriceFilter(params.get("maxPrice"));
   state.filters.sort = params.get("sort") || "recent";
 }
 
-function syncFiltersToUrl() {
+function buildUrlFromFilters() {
   const params = new URLSearchParams();
   if (state.filters.q) params.set("q", state.filters.q);
   if (state.filters.category !== "all") {
     params.set("category", state.filters.category);
   }
   if (state.filters.stock !== "all") params.set("stock", state.filters.stock);
+  if (state.filters.minPrice !== "") {
+    params.set("minPrice", state.filters.minPrice);
+  }
+  if (state.filters.maxPrice !== "") {
+    params.set("maxPrice", state.filters.maxPrice);
+  }
   if (state.filters.sort !== "recent") params.set("sort", state.filters.sort);
 
   const query = params.toString();
-  const nextUrl = query ? `products.html?${query}` : "products.html";
-  window.history.replaceState(null, "", nextUrl);
+  return query ? `products.html?${query}` : "products.html";
+}
+
+function syncFiltersToUrl(push = true) {
+  const nextUrl = buildUrlFromFilters();
+  const currentRelative =
+    window.location.pathname.split("/").pop() + window.location.search;
+  if (nextUrl === currentRelative) return;
+
+  if (push) {
+    window.history.pushState(null, "", nextUrl);
+  } else {
+    window.history.replaceState(null, "", nextUrl);
+  }
 }
 
 function getFilteredProducts() {
   const searchLower = state.filters.q.toLowerCase();
+  const minVal =
+    state.filters.minPrice !== "" ? Number(state.filters.minPrice) : null;
+  const maxVal =
+    state.filters.maxPrice !== "" ? Number(state.filters.maxPrice) : null;
 
   const filtered = state.allProducts.filter((product) => {
     if (searchLower) {
@@ -80,6 +128,12 @@ function getFilteredProducts() {
       return false;
     }
 
+    if (minVal !== null || maxVal !== null) {
+      if (product.price === null) return false;
+      if (minVal !== null && product.price < minVal) return false;
+      if (maxVal !== null && product.price > maxVal) return false;
+    }
+
     return true;
   });
 
@@ -94,45 +148,44 @@ function getFilteredProducts() {
       const pb = b.price === null ? -1 : b.price;
       return pb - pa;
     }
-    return Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0);
+    return (
+      Date.parse(b.publishedAt || b.createdAt || 0) -
+      Date.parse(a.publishedAt || a.createdAt || 0)
+    );
   });
 
   return filtered;
 }
 
-function renderCategoryChips() {
+function buildCategoryChipsOnce() {
   const chipsContainer = document.getElementById("catalogue-category-chips");
   if (!chipsContainer) return;
 
   const chips = [
-    `<button type="button" class="dept-pill${
-      state.filters.category === "all" ? " is-active" : ""
-    }" data-cat-chip="all" aria-pressed="${
-      state.filters.category === "all" ? "true" : "false"
-    }">All Categories</button>`,
-    ...state.categories.map((cat) => {
-      const active = state.filters.category === cat.id;
-      return `<button type="button" class="dept-pill${
-        active ? " is-active" : ""
-      }" data-cat-chip="${escapeHtml(cat.id)}" aria-pressed="${
-        active ? "true" : "false"
-      }">${escapeHtml(cat.name)}</button>`;
-    }),
+    `<button type="button" class="dept-pill" data-cat-chip="all" aria-pressed="false">All Categories</button>`,
+    ...state.categories.map(
+      (cat) =>
+        `<button type="button" class="dept-pill" data-cat-chip="${escapeHtml(
+          cat.id
+        )}" aria-pressed="false">${escapeHtml(cat.name)}</button>`
+    ),
   ];
 
   chipsContainer.innerHTML = chips.join("");
-  chipsContainer.querySelectorAll("[data-cat-chip]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.filters.category = btn.getAttribute("data-cat-chip") || "all";
-      state.visibleCount = state.pageSize;
-      applyControlsFromState();
-      syncFiltersToUrl();
-      renderCatalogue();
-    });
+  chipsContainer.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-cat-chip]");
+    if (!btn) return;
+    const nextCat = btn.getAttribute("data-cat-chip") || "all";
+    if (nextCat === state.filters.category) return;
+    state.filters.category = nextCat;
+    state.visibleCount = state.pageSize;
+    applyControlsFromState();
+    syncFiltersToUrl(true);
+    renderCatalogue();
   });
 }
 
-function renderSidebarCategories() {
+function buildSidebarCategoriesOnce() {
   const listEl = document.getElementById("sidebar-category-list");
   if (!listEl) return;
 
@@ -147,21 +200,20 @@ function renderSidebarCategories() {
         type="button"
         class="cat-filter-btn"
         data-cat-id="all"
-        aria-pressed="${state.filters.category === "all" ? "true" : "false"}"
+        aria-pressed="false"
       >
         <span>All Categories</span>
         <span class="cat-filter-btn__count">${state.allProducts.length}</span>
       </button>
     `,
     ...state.categories.map((cat) => {
-      const active = state.filters.category === cat.id;
       const count = counts.get(cat.id) || 0;
       return `
         <button
           type="button"
           class="cat-filter-btn"
           data-cat-id="${escapeHtml(cat.id)}"
-          aria-pressed="${active ? "true" : "false"}"
+          aria-pressed="false"
         >
           <span>${escapeHtml(cat.name)}</span>
           <span class="cat-filter-btn__count">${count}</span>
@@ -171,16 +223,36 @@ function renderSidebarCategories() {
   ];
 
   listEl.innerHTML = buttons.join("");
-
-  listEl.querySelectorAll("[data-cat-id]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.filters.category = btn.getAttribute("data-cat-id") || "all";
-      state.visibleCount = state.pageSize;
-      applyControlsFromState();
-      syncFiltersToUrl();
-      renderCatalogue();
-    });
+  listEl.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-cat-id]");
+    if (!btn) return;
+    const nextCat = btn.getAttribute("data-cat-id") || "all";
+    if (nextCat === state.filters.category) return;
+    state.filters.category = nextCat;
+    state.visibleCount = state.pageSize;
+    applyControlsFromState();
+    syncFiltersToUrl(true);
+    renderCatalogue();
   });
+}
+
+function updateCategorySelectionUi() {
+  const activeCat = state.filters.category;
+  const chipsContainer = document.getElementById("catalogue-category-chips");
+  if (chipsContainer) {
+    chipsContainer.querySelectorAll("[data-cat-chip]").forEach((btn) => {
+      const isMatch = btn.getAttribute("data-cat-chip") === activeCat;
+      btn.classList.toggle("is-active", isMatch);
+      btn.setAttribute("aria-pressed", String(isMatch));
+    });
+  }
+  const listEl = document.getElementById("sidebar-category-list");
+  if (listEl) {
+    listEl.querySelectorAll("[data-cat-id]").forEach((btn) => {
+      const isMatch = btn.getAttribute("data-cat-id") === activeCat;
+      btn.setAttribute("aria-pressed", String(isMatch));
+    });
+  }
 }
 
 function renderActiveFilterChips() {
@@ -189,10 +261,7 @@ function renderActiveFilterChips() {
 
   const chips = [];
   if (state.filters.q) {
-    chips.push({
-      key: "q",
-      label: `Search: "${state.filters.q}"`,
-    });
+    chips.push({ key: "q", label: `Search: "${state.filters.q}"` });
   }
   if (state.filters.category !== "all") {
     chips.push({
@@ -210,6 +279,17 @@ function renderActiveFilterChips() {
           ? "In Stock Only"
           : "Out of Stock Only",
     });
+  }
+  if (state.filters.minPrice !== "" || state.filters.maxPrice !== "") {
+    const min = state.filters.minPrice;
+    const max = state.filters.maxPrice;
+    const label =
+      min && max
+        ? `Price: ₹${min} – ₹${max}`
+        : min
+          ? `Price: ₹${min}+`
+          : `Price: Up to ₹${max}`;
+    chips.push({ key: "price", label });
   }
 
   if (!chips.length) {
@@ -229,19 +309,19 @@ function renderActiveFilterChips() {
     `
     )
     .join("");
+}
 
-  chipsEl.querySelectorAll("[data-clear-chip]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.getAttribute("data-clear-chip");
-      if (key === "q") state.filters.q = "";
-      if (key === "category") state.filters.category = "all";
-      if (key === "stock") state.filters.stock = "all";
-      state.visibleCount = state.pageSize;
-      applyControlsFromState();
-      syncFiltersToUrl();
-      renderCatalogue();
-    });
-  });
+function canAppendGrid(visible) {
+  if (
+    state.renderedSkus.length === 0 ||
+    visible.length <= state.renderedSkus.length
+  ) {
+    return false;
+  }
+  for (let i = 0; i < state.renderedSkus.length; i++) {
+    if (visible[i].sku !== state.renderedSkus[i]) return false;
+  }
+  return true;
 }
 
 function renderCatalogue() {
@@ -251,13 +331,13 @@ function renderCatalogue() {
   const loadMoreBtn = document.getElementById("load-more-btn");
   const pageStatusEl = document.getElementById("pagination-status");
 
-  renderCategoryChips();
-  renderSidebarCategories();
+  updateCategorySelectionUi();
   renderActiveFilterChips();
 
   if (!gridEl) return;
 
   if (!state.allProducts.length) {
+    state.renderedSkus = [];
     if (countEl) countEl.textContent = "0 products available";
     if (paginationEl) paginationEl.hidden = true;
     gridEl.innerHTML = `
@@ -279,6 +359,7 @@ function renderCatalogue() {
   }
 
   if (!filtered.length) {
+    state.renderedSkus = [];
     if (paginationEl) paginationEl.hidden = true;
     gridEl.innerHTML = `
       <div class="state-box state-box--full">
@@ -296,7 +377,22 @@ function renderCatalogue() {
     return;
   }
 
-  renderProductGrid(gridEl, visible);
+  if (canAppendGrid(visible)) {
+    const newSlice = visible.slice(state.renderedSkus.length);
+    const fragmentHost = document.createElement("div");
+    fragmentHost.innerHTML = newSlice
+      .map((p) => renderProductCardHtml(p, { eager: false }))
+      .join("");
+    attachImageFallbacks(fragmentHost);
+    const frag = document.createDocumentFragment();
+    while (fragmentHost.firstElementChild) {
+      frag.appendChild(fragmentHost.firstElementChild);
+    }
+    gridEl.appendChild(frag);
+  } else {
+    renderProductGrid(gridEl, visible, { eagerCount: 4 });
+  }
+  state.renderedSkus = visible.map((p) => p.sku);
 
   if (paginationEl && loadMoreBtn && pageStatusEl) {
     const remaining = filtered.length - visible.length;
@@ -317,6 +413,8 @@ function applyControlsFromState() {
   const searchInput = document.getElementById("filter-search");
   const categorySelect = document.getElementById("filter-category");
   const stockSelect = document.getElementById("filter-stock");
+  const minPriceInput = document.getElementById("filter-min-price");
+  const maxPriceInput = document.getElementById("filter-max-price");
   const sortSelect = document.getElementById("filter-sort");
   const headerSearchInput = document.getElementById("header-search-input");
   const headerCatSelect = document.getElementById("header-search-category");
@@ -324,6 +422,8 @@ function applyControlsFromState() {
   if (searchInput) searchInput.value = state.filters.q;
   if (categorySelect) categorySelect.value = state.filters.category;
   if (stockSelect) stockSelect.value = state.filters.stock;
+  if (minPriceInput) minPriceInput.value = state.filters.minPrice;
+  if (maxPriceInput) maxPriceInput.value = state.filters.maxPrice;
   if (sortSelect) sortSelect.value = state.filters.sort;
   if (headerSearchInput) headerSearchInput.value = state.filters.q;
   if (headerCatSelect) headerCatSelect.value = state.filters.category;
@@ -334,23 +434,58 @@ function resetAllFilters() {
     q: "",
     category: "all",
     stock: "all",
+    minPrice: "",
+    maxPrice: "",
     sort: "recent",
   };
   state.visibleCount = state.pageSize;
   applyControlsFromState();
-  syncFiltersToUrl();
+  syncFiltersToUrl(true);
   renderCatalogue();
+}
+
+function saveScrollSnapshot() {
+  try {
+    sessionStorage.setItem(
+      SCROLL_STATE_KEY,
+      JSON.stringify({
+        search: window.location.search,
+        scrollY: Math.max(0, Math.round(window.scrollY)),
+        visibleCount: state.visibleCount,
+      })
+    );
+  } catch {
+    // Ignore storage quota / private mode blocks
+  }
+}
+
+function getSavedScrollSnapshot() {
+  try {
+    const raw = sessionStorage.getItem(SCROLL_STATE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.search === window.location.search) {
+      return parsed;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
 }
 
 function bindFilterControls() {
   const searchInput = document.getElementById("filter-search");
   const categorySelect = document.getElementById("filter-category");
   const stockSelect = document.getElementById("filter-stock");
+  const minPriceInput = document.getElementById("filter-min-price");
+  const maxPriceInput = document.getElementById("filter-max-price");
   const sortSelect = document.getElementById("filter-sort");
   const clearBtn = document.getElementById("clear-filters-btn");
   const loadMoreBtn = document.getElementById("load-more-btn");
   const mobileToggle = document.getElementById("mobile-filter-toggle");
   const sidebar = document.getElementById("filter-sidebar");
+  const chipsEl = document.getElementById("active-filter-chips");
+  const gridEl = document.getElementById("catalogue-grid");
 
   if (mobileToggle && sidebar) {
     mobileToggle.addEventListener("click", () => {
@@ -359,20 +494,51 @@ function bindFilterControls() {
     });
   }
 
+  let searchTimer = null;
   if (searchInput) {
     searchInput.addEventListener("input", (event) => {
-      state.filters.q = event.target.value.trim();
-      state.visibleCount = state.pageSize;
-      syncFiltersToUrl();
-      renderCatalogue();
+      clearTimeout(searchTimer);
+      const val = event.target.value.trim();
+      searchTimer = setTimeout(() => {
+        state.filters.q = val;
+        state.visibleCount = state.pageSize;
+        syncFiltersToUrl(false);
+        renderCatalogue();
+      }, 150);
     });
+  }
+
+  let priceTimer = null;
+  const onPriceChange = (push) => {
+    clearTimeout(priceTimer);
+    const updatePrice = () => {
+      state.filters.minPrice = sanitizePriceFilter(minPriceInput?.value);
+      state.filters.maxPrice = sanitizePriceFilter(maxPriceInput?.value);
+      state.visibleCount = state.pageSize;
+      syncFiltersToUrl(push);
+      renderCatalogue();
+    };
+    if (push) {
+      updatePrice();
+    } else {
+      priceTimer = setTimeout(updatePrice, 180);
+    }
+  };
+
+  if (minPriceInput) {
+    minPriceInput.addEventListener("input", () => onPriceChange(false));
+    minPriceInput.addEventListener("change", () => onPriceChange(true));
+  }
+  if (maxPriceInput) {
+    maxPriceInput.addEventListener("input", () => onPriceChange(false));
+    maxPriceInput.addEventListener("change", () => onPriceChange(true));
   }
 
   if (categorySelect) {
     categorySelect.addEventListener("change", (event) => {
       state.filters.category = event.target.value;
       state.visibleCount = state.pageSize;
-      syncFiltersToUrl();
+      syncFiltersToUrl(true);
       renderCatalogue();
     });
   }
@@ -381,7 +547,7 @@ function bindFilterControls() {
     stockSelect.addEventListener("change", (event) => {
       state.filters.stock = event.target.value;
       state.visibleCount = state.pageSize;
-      syncFiltersToUrl();
+      syncFiltersToUrl(true);
       renderCatalogue();
     });
   }
@@ -389,7 +555,26 @@ function bindFilterControls() {
   if (sortSelect) {
     sortSelect.addEventListener("change", (event) => {
       state.filters.sort = event.target.value;
-      syncFiltersToUrl();
+      syncFiltersToUrl(true);
+      renderCatalogue();
+    });
+  }
+
+  if (chipsEl) {
+    chipsEl.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-clear-chip]");
+      if (!btn) return;
+      const key = btn.getAttribute("data-clear-chip");
+      if (key === "q") state.filters.q = "";
+      if (key === "category") state.filters.category = "all";
+      if (key === "stock") state.filters.stock = "all";
+      if (key === "price") {
+        state.filters.minPrice = "";
+        state.filters.maxPrice = "";
+      }
+      state.visibleCount = state.pageSize;
+      applyControlsFromState();
+      syncFiltersToUrl(true);
       renderCatalogue();
     });
   }
@@ -404,24 +589,33 @@ function bindFilterControls() {
       renderCatalogue();
     });
   }
+
+  if (gridEl) {
+    gridEl.addEventListener("click", (event) => {
+      if (event.target.closest("a.product-card")) {
+        saveScrollSnapshot();
+      }
+    });
+  }
+
+  window.addEventListener("popstate", () => {
+    readFiltersFromUrl();
+    state.visibleCount = state.pageSize;
+    applyControlsFromState();
+    renderCatalogue();
+  });
+
+  window.addEventListener("pagehide", saveScrollSnapshot);
 }
 
-async function initCataloguePage() {
-  initSharedChrome();
-  const settings = getPublicSettings();
-  state.pageSize = settings.productsPerPage || 8;
-  state.visibleCount = state.pageSize;
-
-  readFiltersFromUrl();
-
+async function loadCatalogueData(usePrefetched = true) {
   const gridEl = document.getElementById("catalogue-grid");
   const categorySelect = document.getElementById("filter-category");
 
   try {
-    const [categories, products] = await Promise.all([
-      getCategories(),
-      getPublishedProducts(),
-    ]);
+    const [categories, products] = usePrefetched
+      ? await initialDataPromise
+      : await Promise.all([getCategories(), getPublishedProducts()]);
 
     state.categories = categories;
     state.categoryMap = new Map(categories.map((c) => [c.id, c.name]));
@@ -444,9 +638,27 @@ async function initCataloguePage() {
       }
     }
 
+    buildCategoryChipsOnce();
+    buildSidebarCategoriesOnce();
+
+    const saved = getSavedScrollSnapshot();
+    const navEntry = performance.getEntriesByType?.("navigation")?.[0];
+    const isBackReturn =
+      navEntry?.type === "back_forward" ||
+      document.referrer.includes("product.html");
+
+    if (saved && isBackReturn && saved.visibleCount > state.visibleCount) {
+      state.visibleCount = saved.visibleCount;
+    }
+
     applyControlsFromState();
-    bindFilterControls();
     renderCatalogue();
+
+    if (saved && isBackReturn && saved.scrollY > 0) {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: saved.scrollY, behavior: "instant" });
+      });
+    }
   } catch (error) {
     console.error("Failed to load product catalogue:", error);
     if (gridEl) {
@@ -459,10 +671,23 @@ async function initCataloguePage() {
       `;
       const retryBtn = document.getElementById("catalogue-retry-btn");
       if (retryBtn) {
-        retryBtn.addEventListener("click", () => window.location.reload());
+        retryBtn.addEventListener("click", () => loadCatalogueData(false), {
+          once: true,
+        });
       }
     }
   }
+}
+
+async function initCataloguePage() {
+  initSharedChrome();
+  const settings = getPublicSettings();
+  state.pageSize = settings.productsPerPage || 8;
+  state.visibleCount = state.pageSize;
+
+  readFiltersFromUrl();
+  bindFilterControls();
+  await loadCatalogueData(true);
 }
 
 if (document.readyState === "loading") {

@@ -32,10 +32,6 @@
     gap: 0.9rem;
   }
 
-  .product-card__media {
-    aspect-ratio: 4 / 3;
-  }
-
   .product-card__body {
     padding: 0.85rem;
   }

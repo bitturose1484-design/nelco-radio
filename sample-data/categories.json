@@ -4,6 +4,7 @@
     "name": "Boards & Microcontrollers",
     "description": "Arduino, ESP32, ESP8266, and development boards",
     "order": 1,
+    "enabled": true,
     "icon": "cpu"
   },
   {
@@ -11,6 +12,7 @@
     "name": "Wireless Modules",
     "description": "NRF24L01, Bluetooth, Wi-Fi, and RF transceivers",
     "order": 2,
+    "enabled": true,
     "icon": "wifi"
   },
   {
@@ -18,6 +20,7 @@
     "name": "Sensors",
     "description": "Ultrasonic, IR, temperature, gas, and motion sensors",
     "order": 3,
+    "enabled": true,
     "icon": "radar"
   },
   {
@@ -25,6 +28,7 @@
     "name": "Motors & Wheels",
     "description": "BO geared motors, DC motors, servos, and robot wheels",
     "order": 4,
+    "enabled": true,
     "icon": "cog"
   },
   {
@@ -32,6 +36,7 @@
     "name": "Batteries & Power",
     "description": "18650 Li-ion cells, holders, BMS, and buck converters",
     "order": 5,
+    "enabled": true,
     "icon": "battery"
   },
   {
@@ -39,6 +44,7 @@
     "name": "Motor Drivers",
     "description": "L298N, L293D, and high-current H-bridge driver modules",
     "order": 6,
+    "enabled": true,
     "icon": "circuit"
   },
   {
@@ -46,6 +52,7 @@
     "name": "Robotics Components",
     "description": "2WD/4WD chassis kits, cooling fans, and brackets",
     "order": 7,
+    "enabled": true,
     "icon": "bot"
   },
   {
@@ -53,6 +60,7 @@
     "name": "Other Components",
     "description": "Breadboards, jumper wires, switches, and school project parts",
     "order": 8,
+    "enabled": true,
     "icon": "layers"
   }
 ]

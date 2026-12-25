@@ -3,47 +3,48 @@
 **Your Local Hub for Electronics & Robotics Components**  
 Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India.
 
-> **Current Stage:** Phase 1 — Public Storefront (Local JSON Demo Mode; no Firebase connected yet).
+> **Current Stage:** Stage 1 — Storefront Audit, Fixes & Smooth UI (Local JSON Demo Mode; Firebase Stage 2 pending approval).
 
 ## 1. Project Overview
 
-Nelco Radio is a production-oriented web application built for an electronics, robotics, and DIY components store. Customers can browse categories, search components by name or SKU, filter by availability, sort by price or publication date, view bulk pricing tiers and technical specifications, and send WhatsApp product enquiries once configured (no online payment or checkout in Phase 1).
+Nelco Radio is a mobile-first web application built for an electronics, robotics, and DIY components store. Customers can browse enabled categories, search components by name or SKU, filter by availability and INR price range, sort by price or publication date (`publishedAt`), share filterable catalogue URLs with Browser Back/Forward & scroll restoration, view bulk pricing tiers and technical specifications, and send WhatsApp product enquiries once configured (no online payment or checkout).
 
 ## 2. Technology Stack
 
-- **Frontend:** HTML5, CSS3 (Vanilla CSS, light retail theme, mobile-first), Modular Vanilla JavaScript (ES Modules)
+- **Frontend:** HTML5, CSS3 (Vanilla CSS, light retail theme, system fonts, zero blocking external fonts), Modular Vanilla JavaScript (ES Modules)
+- **Media:** Compressed WebP hero (`960×540`) and matched product images (`640×480`) with `Photo coming soon` fallback
 - **Phase 1 Data:** Local JSON files in `sample-data/` (`Demo` labelled)
-- **Planned (Phases 2–5):** Firebase Authentication, Cloud Firestore, Firebase Storage, Firebase Hosting
+- **Planned (Stages 2–5):** Firebase Authentication, Cloud Firestore, Firebase Storage, Firebase App Check, Firebase Hosting
 
 ## 3. Folder Structure
 
 ```text
 nelco-radio/
-├── index.html               # Homepage (Header, Hero, Categories, 4 Featured, 4 New Arrivals, Contact, Footer)
-├── products.html            # Catalogue (category chips, sidebar filters, search, sorting, Load More pagination)
+├── index.html               # Homepage (Header/Search, Compact Hero, Categories, 4 Image-Backed Featured, 4 Image-Backed New Arrivals, Contact, Footer)
+├── products.html            # Catalogue (category chips, sidebar filters, price range, search, sorting, Load More, URL history)
 ├── product.html             # Shareable product detail page (product.html?id=URL_ENCODED_SKU)
-├── contact.html             # Store location, map, directions, opening hours, contact actions, delivery section
+├── contact.html             # Store location, map fallback, directions, verified contact fields, delivery section
 ├── css/
-│   ├── style.css            # Clean light electronics retail design system
+│   ├── style.css            # Clean light electronics retail design system (44px+ touch targets)
 │   └── responsive.css       # Mobile-first breakpoints (360px 2-up cards -> 1440px desktop)
 ├── js/
 │   ├── config.js            # Centralized shop configuration (phone/WhatsApp/hours blank; delivery disabled by default)
 │   ├── utils.js             # INR formatting (no .00), SKU validation, stock derivation, Photo placeholder helper
-│   ├── data-service.js      # Phase 1 local JSON loader & strict record/field validation
-│   ├── whatsapp.js          # WhatsApp enquiry builder & safe disabled state
-│   ├── components.js        # Shared minimal clickable product cards, contact card, delivery panel, nav/search
-│   ├── main.js              # Homepage controller
-│   ├── products.js          # Catalogue filtering, category chips, sorting, and pagination controller
+│   ├── data-service.js      # Local JSON loader, enabled categories filter, publishedAt & Section 9.4 bulk tier validation
+│   ├── whatsapp.js          # WhatsApp enquiry builder (name, SKU, price, URL) & safe disabled state
+│   ├── components.js        # Shared minimal clickable product cards, verified contact block, delivery panel, nav/search
+│   ├── main.js              # Homepage controller (image-backed Featured & New Arrivals sorted by publishedAt)
+│   ├── products.js          # Catalogue controller (event delegation, 150ms debounce, pushState/popstate, scroll restoration)
 │   ├── product-details.js   # Product detail controller, bulk estimator, & JSON-LD structured data
 │   └── contact.js           # Contact page & Google Maps embed with fallback link
 ├── assets/
 │   ├── logo/                # Custom SVG logo & mark
 │   ├── icons/               # Custom SVG favicon
-│   └── images/              # Hero workbench, OG preview, and product-matched images
+│   └── images/              # Optimized hero WebP, OG preview JPG, and 1:1 product-matched WebP images
 ├── sample-data/
-│   ├── categories.json      # 8 initial electronics & robotics categories
+│   ├── categories.json      # 8 initial enabled categories
 │   ├── products.json        # 16 published demo items + 1 draft item (excluded publicly)
-│   └── announcements.json   # Preserved for future phases (not displayed on Home in Phase 1)
+│   └── announcements.json   # Preserved data file (hidden on public storefront per Stage 1 spec)
 ├── robots.txt
 ├── sitemap.xml
 └── .gitignore

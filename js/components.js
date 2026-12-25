@@ -3,7 +3,7 @@
  *
  * Centralizes reusable rendering for minimal clickable product cards,
  * delivery section (Contact page only), header search & mobile menu,
- * store contact summary, and config-driven text hydration.
+ * verified store contact summary (hiding unavailable fields), and config hydration.
  */
 
 import { getShopConfig } from "./config.js";
@@ -27,9 +27,10 @@ import { renderWhatsAppControlHtml } from "./whatsapp.js";
  * 4. Derived stock status ("In Stock" / "Out of Stock")
  *
  * @param {object} product
+ * @param {{ eager?: boolean }} [options]
  * @returns {string}
  */
-export function renderProductCardHtml(product) {
+export function renderProductCardHtml(product, options = {}) {
   const detailUrl = buildProductUrl(product.sku);
   const stock = deriveStockInfo(product.stockQuantity);
   const primaryImage =
@@ -37,14 +38,15 @@ export function renderProductCardHtml(product) {
       ? product.images[0]
       : null;
 
+  const loadingMode = options.eager ? "eager" : "lazy";
   const mediaContent = primaryImage
     ? `<img
         src="${escapeHtml(primaryImage.url)}"
         alt="${escapeHtml(primaryImage.alt || product.name)}"
-        loading="lazy"
+        loading="${loadingMode}"
         decoding="async"
-        width="400"
-        height="400"
+        width="640"
+        height="480"
         data-photo-fallback
       />`
     : renderPhotoPlaceholderHtml("Photo coming soon");
@@ -78,16 +80,20 @@ export function renderProductCardHtml(product) {
  * Renders a list of product cards into a grid container and binds image fallbacks.
  * @param {HTMLElement | null} gridEl
  * @param {Array<object>} products
+ * @param {{ eagerCount?: number }} [options]
  */
-export function renderProductGrid(gridEl, products) {
+export function renderProductGrid(gridEl, products, options = {}) {
   if (!gridEl) return;
-  gridEl.innerHTML = products.map((p) => renderProductCardHtml(p)).join("");
+  const eagerCount = Number.isInteger(options.eagerCount) ? options.eagerCount : 0;
+  gridEl.innerHTML = products
+    .map((p, idx) => renderProductCardHtml(p, { eager: idx < eagerCount }))
+    .join("");
   attachImageFallbacks(gridEl);
 }
 
 /**
  * Renders or hides the delivery information section on the Contact page.
- * Completely hides the section when deliveryEnabled is false.
+ * Completely hides the section when deliveryEnabled is false or rules are empty.
  * @param {HTMLElement | null} sectionEl
  * @param {object} [configOverride]
  */
@@ -95,17 +101,18 @@ export function renderDeliverySection(sectionEl, configOverride) {
   if (!sectionEl) return;
   const config = configOverride || getShopConfig();
 
-  if (!config.deliveryEnabled) {
+  if (
+    !config.deliveryEnabled ||
+    !config.deliveryRules ||
+    !config.deliveryRules.trim()
+  ) {
     sectionEl.hidden = true;
     sectionEl.innerHTML = "";
     return;
   }
 
   sectionEl.hidden = false;
-  const rulesText =
-    config.deliveryRules && config.deliveryRules.trim()
-      ? config.deliveryRules.trim()
-      : "Delivery terms have not been added yet.";
+  const rulesText = config.deliveryRules.trim();
 
   sectionEl.innerHTML = `
     <div class="container">
@@ -125,7 +132,7 @@ export function renderDeliverySection(sectionEl, configOverride) {
         <div>
           ${renderWhatsAppControlHtml(null, {
             label: "Confirm on WhatsApp",
-            disabledLabel: "WhatsApp (Not added yet)",
+            disabledLabel: "WhatsApp Unavailable",
           })}
         </div>
       </div>
@@ -238,24 +245,34 @@ export function initSharedChrome() {
     footerAddrEl.textContent = config.address;
   }
 
+  // Hide unavailable footer contact fields rather than showing fabricated or placeholder text
   const footerPhoneEl = document.getElementById("footer-phone");
   if (footerPhoneEl) {
-    footerPhoneEl.textContent = config.phone
-      ? `Phone: ${config.phone}`
-      : "Phone: Not added yet";
+    if (config.phone && config.phone.trim()) {
+      footerPhoneEl.textContent = `Phone: ${config.phone.trim()}`;
+      footerPhoneEl.hidden = false;
+    } else {
+      footerPhoneEl.textContent = "";
+      footerPhoneEl.hidden = true;
+    }
   }
 
   const footerHoursEl = document.getElementById("footer-hours");
   if (footerHoursEl) {
-    footerHoursEl.textContent = config.openingHours
-      ? `Hours: ${config.openingHours}`
-      : "Hours: Not added yet";
+    if (config.openingHours && config.openingHours.trim()) {
+      footerHoursEl.textContent = `Hours: ${config.openingHours.trim()}`;
+      footerHoursEl.hidden = false;
+    } else {
+      footerHoursEl.textContent = "";
+      footerHoursEl.hidden = true;
+    }
   }
 }
 
 /**
- * Renders store contact details (Address, Hours, Phone, WhatsApp, Directions).
- * Shows "Not added yet" and disables Call/WhatsApp buttons when numbers are missing.
+ * Renders verified store contact details.
+ * Hides unavailable phone/hours/WhatsApp rows rather than inventing values, while
+ * keeping WhatsApp action safely disabled with an informative unavailable message.
  * @param {HTMLElement | null} containerEl
  * @param {object} [configOverride]
  * @param {{ compact?: boolean }} [options]
@@ -274,17 +291,54 @@ export function renderShopContactSummary(
   const hasHours = Boolean(config.openingHours && config.openingHours.trim());
   const cleanTel = hasPhone ? config.phone.replace(/[^\d+]/g, "") : "";
 
+  const hoursRow = hasHours
+    ? `
+      <div class="info-row">
+        <span class="info-row__icon">${getIconSvg("clock")}</span>
+        <div>
+          <div class="info-row__label">Opening Hours</div>
+          <div class="info-row__value">${escapeHtml(config.openingHours.trim())}</div>
+        </div>
+      </div>`
+    : "";
+
+  const phoneRow = hasPhone
+    ? `
+      <div class="info-row">
+        <span class="info-row__icon">${getIconSvg("phone")}</span>
+        <div>
+          <div class="info-row__label">Phone</div>
+          <div class="info-row__value">${escapeHtml(config.phone.trim())}</div>
+        </div>
+      </div>`
+    : "";
+
+  const whatsappRow = hasWhatsApp
+    ? `
+      <div class="info-row">
+        <span class="info-row__icon info-row__icon--whatsapp">${getIconSvg("whatsapp")}</span>
+        <div>
+          <div class="info-row__label">WhatsApp</div>
+          <div class="info-row__value">${escapeHtml(config.whatsappNumber.trim())}</div>
+        </div>
+      </div>`
+    : "";
+
   const callControl = hasPhone
-    ? `<a class="btn btn--secondary" href="tel:${escapeHtml(cleanTel)}">${getIconSvg("phone")}<span>Call ${escapeHtml(config.phone)}</span></a>`
-    : `<button type="button" class="btn btn--secondary" disabled aria-disabled="true" title="Phone number not added yet">${getIconSvg("phone")}<span>Call (Not added yet)</span></button>`;
+    ? `<a class="btn btn--secondary" href="tel:${escapeHtml(cleanTel)}">${getIconSvg("phone")}<span>Call Store</span></a>`
+    : "";
 
   const waControl = renderWhatsAppControlHtml(null, {
-    label: "WhatsApp",
-    disabledLabel: "WhatsApp (Not added yet)",
+    label: "WhatsApp Enquiry",
+    disabledLabel: "WhatsApp Unavailable",
   });
 
   const contactPageLink = options.compact
     ? `<a class="btn btn--ghost" href="contact.html">Contact &amp; Map</a>`
+    : "";
+
+  const unavailableNote = !hasWhatsApp
+    ? `<p class="detail-note">WhatsApp enquiry is disabled until a store WhatsApp number is configured.</p>`
     : "";
 
   containerEl.innerHTML = `
@@ -292,43 +346,13 @@ export function renderShopContactSummary(
       <div class="info-row">
         <span class="info-row__icon">${getIconSvg("mapPin")}</span>
         <div>
-          <div class="info-row__label">Address</div>
+          <div class="info-row__label">Store Address</div>
           <div class="info-row__value"><strong>${escapeHtml(config.shopName)}</strong><br>${escapeHtml(config.address)}</div>
         </div>
       </div>
-      <div class="info-row">
-        <span class="info-row__icon">${getIconSvg("clock")}</span>
-        <div>
-          <div class="info-row__label">Opening Hours</div>
-          <div class="info-row__value">${
-            hasHours
-              ? escapeHtml(config.openingHours)
-              : '<span class="info-row__placeholder">Not added yet</span>'
-          }</div>
-        </div>
-      </div>
-      <div class="info-row">
-        <span class="info-row__icon">${getIconSvg("phone")}</span>
-        <div>
-          <div class="info-row__label">Phone</div>
-          <div class="info-row__value">${
-            hasPhone
-              ? escapeHtml(config.phone)
-              : '<span class="info-row__placeholder">Not added yet</span>'
-          }</div>
-        </div>
-      </div>
-      <div class="info-row">
-        <span class="info-row__icon info-row__icon--whatsapp">${getIconSvg("whatsapp")}</span>
-        <div>
-          <div class="info-row__label">WhatsApp</div>
-          <div class="info-row__value">${
-            hasWhatsApp
-              ? escapeHtml(config.whatsappNumber)
-              : '<span class="info-row__placeholder">Not added yet</span>'
-          }</div>
-        </div>
-      </div>
+      ${hoursRow}
+      ${phoneRow}
+      ${whatsappRow}
     </div>
     <div class="contact-actions">
       <a class="btn btn--primary" href="${escapeHtml(config.mapsLink)}" target="_blank" rel="noopener noreferrer">
@@ -339,5 +363,6 @@ export function renderShopContactSummary(
       ${waControl}
       ${contactPageLink}
     </div>
+    ${unavailableNote}
   `;
 }

@@ -31,22 +31,34 @@ import {
   renderWhatsAppControlHtml,
 } from "./whatsapp.js";
 
-function renderErrorState(title, message) {
+function renderErrorState(title, message, options = {}) {
   const container = document.getElementById("product-detail-root");
   if (!container) return;
 
   document.title = `${title} | Nelco Radio`;
+  const retryButton = options.allowRetry
+    ? `<button type="button" class="btn btn--primary" id="detail-retry-btn">Retry</button>`
+    : "";
+
   container.innerHTML = `
     <div class="state-box" role="alert">
       <span class="stock-badge stock-badge--out state-box__badge">Unavailable</span>
       <h1 class="state-box__title">${escapeHtml(title)}</h1>
       <p class="state-box__text">${escapeHtml(message)}</p>
       <div class="contact-actions state-box__actions">
-        <a class="btn btn--primary" href="products.html">Browse All Products</a>
+        ${retryButton}
+        <a class="btn ${options.allowRetry ? "btn--secondary" : "btn--primary"}" href="products.html">Browse All Products</a>
         <a class="btn btn--secondary" href="index.html">Back to Home</a>
       </div>
     </div>
   `;
+
+  if (options.allowRetry && typeof options.onRetry === "function") {
+    const retryBtn = document.getElementById("detail-retry-btn");
+    if (retryBtn) {
+      retryBtn.addEventListener("click", options.onRetry, { once: true });
+    }
+  }
 }
 
 function formatTierRange(tier) {
@@ -129,15 +141,16 @@ function renderProductDetail(product, categoryMap, settings) {
   const stock = deriveStockInfo(product.stockQuantity);
   const images = Array.isArray(product.images) ? product.images : [];
   const hasPrice = product.price !== null;
+  const pageTitle = `${product.name} (${product.sku}) | ${settings.shopName}`;
+  const pageDesc = (product.description || product.name).slice(0, 155);
 
-  document.title = `${product.name} (${product.sku}) | ${settings.shopName}`;
+  document.title = pageTitle;
   const metaDesc = document.querySelector('meta[name="description"]');
-  if (metaDesc) {
-    metaDesc.setAttribute(
-      "content",
-      (product.description || product.name).slice(0, 155)
-    );
-  }
+  if (metaDesc) metaDesc.setAttribute("content", pageDesc);
+  const ogTitle = document.querySelector('meta[property="og:title"]');
+  if (ogTitle) ogTitle.setAttribute("content", pageTitle);
+  const ogDesc = document.querySelector('meta[property="og:description"]');
+  if (ogDesc) ogDesc.setAttribute("content", pageDesc);
 
   injectProductStructuredData(product, categoryName, stock);
 
@@ -190,9 +203,7 @@ function renderProductDetail(product, categoryMap, settings) {
             ${product.bulkPrices
               .map(
                 (tier, idx) => `
-              <tr data-tier-index="${idx}" class="${
-                  idx === 0 ? "is-active-tier" : ""
-                }">
+              <tr data-tier-index="${idx}">
                 <td>${escapeHtml(formatTierRange(tier))}</td>
                 <td><strong>${escapeHtml(formatINR(tier.price))}</strong> / pc</td>
               </tr>
@@ -213,6 +224,8 @@ function renderProductDetail(product, categoryMap, settings) {
           alt="${escapeHtml(images[0].alt || product.name)}"
           width="640"
           height="480"
+          fetchpriority="high"
+          decoding="async"
           data-photo-fallback
         />`
       : renderPhotoPlaceholderHtml("Photo coming soon");
@@ -245,7 +258,9 @@ function renderProductDetail(product, categoryMap, settings) {
   const waControl = renderWhatsAppControlHtml(product, {
     id: "detail-wa-btn",
     label: "Enquire on WhatsApp",
-    disabledLabel: "WhatsApp (Not added yet)",
+    disabledLabel: "WhatsApp Unavailable",
+    quantity: 1,
+    unitPrice: product.price,
   });
 
   const stockDetailText =
@@ -334,7 +349,7 @@ function renderProductDetail(product, categoryMap, settings) {
 
           ${
             !settings.whatsappNumber
-              ? '<p class="detail-note">WhatsApp number not added yet. Enquiry button will activate once configured.</p>'
+              ? '<p class="detail-note">WhatsApp enquiry is disabled because the store WhatsApp number has not been configured yet.</p>'
               : '<p class="detail-note">Orders are handled via WhatsApp enquiry only. No online payment required.</p>'
           }
         </div>
@@ -387,7 +402,13 @@ function renderProductDetail(product, categoryMap, settings) {
       });
     }
     if (waBtn && waBtn.tagName === "A") {
-      const updated = buildWhatsAppEnquiry(product, settings, undefined, qty);
+      const updated = buildWhatsAppEnquiry(
+        product,
+        settings,
+        undefined,
+        qty,
+        unitPrice
+      );
       if (updated.enabled) {
         waBtn.setAttribute("href", updated.url);
       }
@@ -477,6 +498,38 @@ function renderRelatedProducts(currentProduct, allProducts) {
   renderProductGrid(grid, related);
 }
 
+async function loadProductDetail(normalizedSku, settings) {
+  try {
+    const [categories, product, allProducts] = await Promise.all([
+      getCategories(),
+      getPublishedProductBySku(normalizedSku),
+      getPublishedProducts(),
+    ]);
+
+    if (!product) {
+      renderErrorState(
+        "Product not found or unavailable",
+        `We could not find a published product matching SKU "${normalizedSku}". It may be unlisted or removed.`
+      );
+      return;
+    }
+
+    const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
+    renderProductDetail(product, categoryMap, settings);
+    renderRelatedProducts(product, allProducts);
+  } catch (error) {
+    console.error("Failed to load product detail:", error);
+    renderErrorState(
+      "Error loading product",
+      "An error occurred while retrieving product details. Please try again.",
+      {
+        allowRetry: true,
+        onRetry: () => loadProductDetail(normalizedSku, settings),
+      }
+    );
+  }
+}
+
 async function initProductDetailPage() {
   initSharedChrome();
   const settings = getPublicSettings();
@@ -501,31 +554,7 @@ async function initProductDetailPage() {
     return;
   }
 
-  try {
-    const [categories, product, allProducts] = await Promise.all([
-      getCategories(),
-      getPublishedProductBySku(normalized),
-      getPublishedProducts(),
-    ]);
-
-    if (!product) {
-      renderErrorState(
-        "Product not found or unavailable",
-        `We could not find a published product matching SKU "${normalized}". It may be unlisted or removed.`
-      );
-      return;
-    }
-
-    const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
-    renderProductDetail(product, categoryMap, settings);
-    renderRelatedProducts(product, allProducts);
-  } catch (error) {
-    console.error("Failed to load product detail:", error);
-    renderErrorState(
-      "Error loading product",
-      "An error occurred while retrieving product details. Please refresh the page and try again."
-    );
-  }
+  await loadProductDetail(normalized, settings);
 }
 
 if (document.readyState === "loading") {

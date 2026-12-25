@@ -27,13 +27,19 @@ async function fetchJson(path) {
 }
 
 /**
- * Validates and normalizes bulk pricing tiers, dropping invalid or overlapping rows.
+ * Validates and normalizes bulk pricing tiers per Section 9.4:
+ * - Minimum quantities must be unique integers greater than 1.
+ * - Unit prices must be strictly greater than zero.
+ * - Higher quantity tiers must never exceed lower tier unit prices (or base price).
+ * - Non-overlapping and sorted ascending by minQty.
  * @param {unknown} rawBulk
+ * @param {number | null} [basePrice]
  * @returns {Array<{ minQty: number, maxQty: number | null, price: number }>}
  */
-export function validateBulkPrices(rawBulk) {
+export function validateBulkPrices(rawBulk, basePrice = null) {
   if (!Array.isArray(rawBulk)) return [];
-  const valid = [];
+  const candidates = [];
+  const seenMinQtys = new Set();
 
   for (const row of rawBulk) {
     if (!row || typeof row !== "object") continue;
@@ -46,27 +52,35 @@ export function validateBulkPrices(rawBulk) {
 
     if (
       !Number.isInteger(minQty) ||
-      minQty < 1 ||
+      minQty <= 1 ||
+      seenMinQtys.has(minQty) ||
       price === null ||
+      price <= 0 ||
       (maxQty !== null && (!Number.isInteger(maxQty) || maxQty < minQty))
     ) {
       continue;
     }
 
-    valid.push({ minQty, maxQty, price });
+    seenMinQtys.add(minQty);
+    candidates.push({ minQty, maxQty, price });
   }
 
-  valid.sort((a, b) => a.minQty - b.minQty);
+  candidates.sort((a, b) => a.minQty - b.minQty);
 
-  // Reject overlapping tiers cleanly
-  const nonOverlapping = [];
+  const valid = [];
   let prevMax = 0;
-  for (const tier of valid) {
+  let maxAllowedPrice =
+    basePrice !== null && basePrice > 0 ? basePrice : Infinity;
+
+  for (const tier of candidates) {
     if (tier.minQty <= prevMax) continue;
-    nonOverlapping.push(tier);
+    if (tier.price > maxAllowedPrice) continue;
+    valid.push(tier);
     prevMax = tier.maxQty === null ? Infinity : tier.maxQty;
+    maxAllowedPrice = tier.price;
   }
-  return nonOverlapping;
+
+  return valid;
 }
 
 /**
@@ -112,6 +126,8 @@ export function validateProductRecord(item, validCategoryIds, seenSkus) {
         )
         .map((img) => ({
           url: img.url.trim(),
+          storagePath:
+            typeof img.storagePath === "string" ? img.storagePath.trim() : "",
           alt:
             typeof img.alt === "string" && img.alt.trim()
               ? img.alt.trim()
@@ -134,9 +150,11 @@ export function validateProductRecord(item, validCategoryIds, seenSkus) {
     }
   }
 
-  const bulkPrices = validateBulkPrices(item.bulkPrices);
+  const bulkPrices = validateBulkPrices(item.bulkPrices, price);
   const createdMs = Date.parse(item.createdAt);
   const updatedMs = Date.parse(item.updatedAt);
+  const publishedMs = Date.parse(item.publishedAt);
+  const status = item.status === "published" ? "published" : "draft";
 
   return {
     name,
@@ -149,15 +167,19 @@ export function validateProductRecord(item, validCategoryIds, seenSkus) {
     specifications,
     bulkPrices,
     featured: item.featured === true,
-    status: item.status === "published" ? "published" : "draft",
+    status,
     createdAt: Number.isFinite(createdMs) ? item.createdAt : null,
     updatedAt: Number.isFinite(updatedMs) ? item.updatedAt : null,
+    publishedAt:
+      status === "published" && Number.isFinite(publishedMs)
+        ? item.publishedAt
+        : null,
     isDemo: true,
   };
 }
 
 /**
- * Loads and validates all public categories.
+ * Loads and validates all enabled public categories.
  * @returns {Promise<Array<object>>}
  */
 export async function getCategories() {
@@ -173,7 +195,8 @@ export async function getCategories() {
           typeof cat.id === "string" &&
           cat.id.trim() &&
           typeof cat.name === "string" &&
-          cat.name.trim()
+          cat.name.trim() &&
+          cat.enabled === true
       )
       .map((cat) => ({
         id: cat.id.trim(),
@@ -181,6 +204,7 @@ export async function getCategories() {
         description:
           typeof cat.description === "string" ? cat.description.trim() : "",
         order: Number.isFinite(Number(cat.order)) ? Number(cat.order) : 999,
+        enabled: true,
         icon: typeof cat.icon === "string" ? cat.icon.trim() : "layers",
       }))
       .sort((a, b) => a.order - b.order);

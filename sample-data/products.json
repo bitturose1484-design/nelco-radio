@@ -8,7 +8,7 @@
     "stockQuantity": 24,
     "images": [
       {
-        "url": "assets/images/products/arduino-uno-r3.jpg",
+        "url": "assets/images/products/arduino-uno-r3.webp",
         "alt": "Arduino Uno R3 compatible microcontroller development board"
       }
     ],
@@ -21,14 +21,14 @@
       "Flash Memory": "32 KB"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 450 },
       { "minQty": 10, "maxQty": 24, "price": 410 },
       { "minQty": 25, "maxQty": null, "price": 380 }
     ],
     "featured": true,
     "status": "published",
     "createdAt": "2026-12-18T10:00:00.000Z",
-    "updatedAt": "2026-12-18T10:00:00.000Z"
+    "updatedAt": "2026-12-18T10:00:00.000Z",
+    "publishedAt": "2026-12-18T10:00:00.000Z"
   },
   {
     "name": "ESP32 DevKit V1 Wi-Fi + Bluetooth Dual-Core Board",
@@ -39,7 +39,7 @@
     "stockQuantity": 18,
     "images": [
       {
-        "url": "assets/images/products/esp32-devkit.jpg",
+        "url": "assets/images/products/esp32-devkit.webp",
         "alt": "ESP32 DevKit V1 Wi-Fi and Bluetooth dual-core development board"
       }
     ],
@@ -51,14 +51,14 @@
       "Interface": "Micro-USB / UART / SPI / I2C / ADC"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 390 },
       { "minQty": 10, "maxQty": 49, "price": 355 },
       { "minQty": 50, "maxQty": null, "price": 330 }
     ],
     "featured": true,
     "status": "published",
     "createdAt": "2026-12-20T11:30:00.000Z",
-    "updatedAt": "2026-12-20T11:30:00.000Z"
+    "updatedAt": "2026-12-20T11:30:00.000Z",
+    "publishedAt": "2026-12-20T11:30:00.000Z"
   },
   {
     "name": "ESP8266 NodeMCU V3 Lua Wi-Fi Development Board",
@@ -75,13 +75,13 @@
       "GPIO Pins": "11 Digital I/O + 1 Analog (10-bit)"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 260 },
       { "minQty": 10, "maxQty": null, "price": 235 }
     ],
     "featured": false,
     "status": "published",
     "createdAt": "2026-12-10T09:15:00.000Z",
-    "updatedAt": "2026-12-10T09:15:00.000Z"
+    "updatedAt": "2026-12-10T09:15:00.000Z",
+    "publishedAt": "2026-12-10T09:15:00.000Z"
   },
   {
     "name": "Arduino Nano V3.0 ATmega328P Compact Board",
@@ -98,13 +98,13 @@
       "Form Factor": "30-pin DIP Breadboard Compatible"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 295 },
       { "minQty": 10, "maxQty": null, "price": 265 }
     ],
     "featured": false,
     "status": "published",
     "createdAt": "2026-12-12T14:00:00.000Z",
-    "updatedAt": "2026-12-12T14:00:00.000Z"
+    "updatedAt": "2026-12-12T14:00:00.000Z",
+    "publishedAt": "2026-12-12T14:00:00.000Z"
   },
   {
     "name": "NRF24L01 2.4 GHz Wireless RF Transceiver Module",
@@ -122,14 +122,14 @@
       "Range (Line of Sight)": "Up to 100 m"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 110 },
       { "minQty": 10, "maxQty": 49, "price": 95 },
       { "minQty": 50, "maxQty": null, "price": 82 }
     ],
-    "featured": true,
+    "featured": false,
     "status": "published",
     "createdAt": "2026-12-21T08:45:00.000Z",
-    "updatedAt": "2026-12-21T08:45:00.000Z"
+    "updatedAt": "2026-12-21T08:45:00.000Z",
+    "publishedAt": "2026-12-21T08:45:00.000Z"
   },
   {
     "name": "HC-05 Bluetooth Serial Transceiver Module (Master/Slave)",
@@ -146,13 +146,13 @@
       "Default Baud Rate": "9600 bps"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 240 },
       { "minQty": 10, "maxQty": null, "price": 215 }
     ],
     "featured": false,
     "status": "published",
     "createdAt": "2026-12-05T12:00:00.000Z",
-    "updatedAt": "2026-12-05T12:00:00.000Z"
+    "updatedAt": "2026-12-05T12:00:00.000Z",
+    "publishedAt": "2026-12-05T12:00:00.000Z"
   },
   {
     "name": "HC-SR04 Ultrasonic Distance Sensor Module",
@@ -163,7 +163,7 @@
     "stockQuantity": 45,
     "images": [
       {
-        "url": "assets/images/products/hc-sr04.jpg",
+        "url": "assets/images/products/hc-sr04.webp",
         "alt": "HC-SR04 ultrasonic distance sensor module"
       }
     ],
@@ -175,14 +175,14 @@
       "Pins": "VCC, Trig, Echo, GND"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 85 },
       { "minQty": 10, "maxQty": 49, "price": 74 },
       { "minQty": 50, "maxQty": null, "price": 65 }
     ],
     "featured": true,
     "status": "published",
     "createdAt": "2026-12-22T10:15:00.000Z",
-    "updatedAt": "2026-12-22T10:15:00.000Z"
+    "updatedAt": "2026-12-22T10:15:00.000Z",
+    "publishedAt": "2026-12-22T10:15:00.000Z"
   },
   {
     "name": "IR Obstacle Avoidance Sensor Module (LM393)",
@@ -199,14 +199,14 @@
       "Comparator IC": "LM393"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 45 },
       { "minQty": 10, "maxQty": 49, "price": 38 },
       { "minQty": 50, "maxQty": null, "price": 32 }
     ],
     "featured": false,
     "status": "published",
     "createdAt": "2026-12-14T16:20:00.000Z",
-    "updatedAt": "2026-12-14T16:20:00.000Z"
+    "updatedAt": "2026-12-14T16:20:00.000Z",
+    "publishedAt": "2026-12-14T16:20:00.000Z"
   },
   {
     "name": "DHT11 Digital Temperature & Humidity Sensor Module",
@@ -217,7 +217,7 @@
     "stockQuantity": 3,
     "images": [
       {
-        "url": "assets/images/products/dht11.jpg",
+        "url": "assets/images/products/dht11.webp",
         "alt": "DHT11 digital temperature and humidity sensor module"
       }
     ],
@@ -228,13 +228,13 @@
       "Output": "Single-wire digital serial"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 95 },
       { "minQty": 10, "maxQty": null, "price": 82 }
     ],
     "featured": false,
     "status": "published",
     "createdAt": "2026-12-11T13:10:00.000Z",
-    "updatedAt": "2026-12-11T13:10:00.000Z"
+    "updatedAt": "2026-12-11T13:10:00.000Z",
+    "publishedAt": "2026-12-11T13:10:00.000Z"
   },
   {
     "name": "BO Geared DC Motor (Dual Shaft 150 RPM) + 65mm Wheel",
@@ -245,7 +245,7 @@
     "stockQuantity": 36,
     "images": [
       {
-        "url": "assets/images/products/bo-motor-wheel.jpg",
+        "url": "assets/images/products/bo-motor-wheel.webp",
         "alt": "BO geared DC motor with 65mm rubber robotics wheel"
       }
     ],
@@ -257,14 +257,14 @@
       "Gearbox Ratio": "1:48"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 120 },
       { "minQty": 10, "maxQty": 49, "price": 105 },
       { "minQty": 50, "maxQty": null, "price": 92 }
     ],
     "featured": true,
     "status": "published",
     "createdAt": "2026-12-19T15:00:00.000Z",
-    "updatedAt": "2026-12-19T15:00:00.000Z"
+    "updatedAt": "2026-12-19T15:00:00.000Z",
+    "publishedAt": "2026-12-19T15:00:00.000Z"
   },
   {
     "name": "SG90 9g Micro Servo Motor (180° Rotation)",
@@ -281,13 +281,13 @@
       "Weight": "9 g"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 115 },
       { "minQty": 10, "maxQty": null, "price": 98 }
     ],
     "featured": false,
     "status": "published",
     "createdAt": "2026-12-13T11:00:00.000Z",
-    "updatedAt": "2026-12-13T11:00:00.000Z"
+    "updatedAt": "2026-12-13T11:00:00.000Z",
+    "publishedAt": "2026-12-13T11:00:00.000Z"
   },
   {
     "name": "18650 3.7V Lithium-Ion Rechargeable Cell + 2-Slot Holder",
@@ -298,7 +298,7 @@
     "stockQuantity": 28,
     "images": [
       {
-        "url": "assets/images/products/battery-18650-kit.jpg",
+        "url": "assets/images/products/battery-18650-kit.webp",
         "alt": "18650 rechargeable lithium-ion cells and 2-slot holder"
       }
     ],
@@ -309,14 +309,14 @@
       "Recommended Charging": "TP4056 / 2S BMS"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 195 },
       { "minQty": 10, "maxQty": 49, "price": 175 },
       { "minQty": 50, "maxQty": null, "price": 160 }
     ],
     "featured": true,
     "status": "published",
     "createdAt": "2026-12-23T09:30:00.000Z",
-    "updatedAt": "2026-12-23T09:30:00.000Z"
+    "updatedAt": "2026-12-23T09:30:00.000Z",
+    "publishedAt": "2026-12-23T09:30:00.000Z"
   },
   {
     "name": "TP4056 1A Li-Ion Battery Charger Module (Type-C with Protection)",
@@ -333,13 +333,13 @@
       "Protection": "Over-charge, over-discharge, over-current"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 40 },
       { "minQty": 10, "maxQty": null, "price": 32 }
     ],
     "featured": false,
     "status": "published",
     "createdAt": "2026-12-07T08:00:00.000Z",
-    "updatedAt": "2026-12-07T08:00:00.000Z"
+    "updatedAt": "2026-12-07T08:00:00.000Z",
+    "publishedAt": "2026-12-07T08:00:00.000Z"
   },
   {
     "name": "L298N Dual H-Bridge DC & Stepper Motor Driver Module",
@@ -350,7 +350,7 @@
     "stockQuantity": 20,
     "images": [
       {
-        "url": "assets/images/products/l298n-driver.jpg",
+        "url": "assets/images/products/l298n-driver.webp",
         "alt": "L298N dual H-bridge motor driver module"
       }
     ],
@@ -362,14 +362,14 @@
       "Heatsink": "Aluminum finned heatsink included"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 165 },
       { "minQty": 10, "maxQty": 49, "price": 148 },
       { "minQty": 50, "maxQty": null, "price": 135 }
     ],
     "featured": true,
     "status": "published",
     "createdAt": "2026-12-24T07:30:00.000Z",
-    "updatedAt": "2026-12-24T07:30:00.000Z"
+    "updatedAt": "2026-12-24T07:30:00.000Z",
+    "publishedAt": "2026-12-24T07:30:00.000Z"
   },
   {
     "name": "2WD Smart Robot Car Chassis Kit + 12V Cooling Fan",
@@ -380,7 +380,7 @@
     "stockQuantity": 11,
     "images": [
       {
-        "url": "assets/images/products/robotics-2wd-kit.jpg",
+        "url": "assets/images/products/robotics-2wd-kit.webp",
         "alt": "2WD smart robot car chassis kit and cooling fan"
       }
     ],
@@ -391,13 +391,13 @@
       "Compatibility": "Arduino Uno, ESP32, L298N"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 4, "price": 540 },
       { "minQty": 5, "maxQty": null, "price": 490 }
     ],
     "featured": true,
     "status": "published",
     "createdAt": "2026-12-24T12:00:00.000Z",
-    "updatedAt": "2026-12-24T12:00:00.000Z"
+    "updatedAt": "2026-12-24T12:00:00.000Z",
+    "publishedAt": "2026-12-24T12:00:00.000Z"
   },
   {
     "name": "830-Point Solderless Breadboard + 40-Pin Jumper Wire Set",
@@ -408,7 +408,7 @@
     "stockQuantity": 40,
     "images": [
       {
-        "url": "assets/images/products/breadboard-830-kit.jpg",
+        "url": "assets/images/products/breadboard-830-kit.webp",
         "alt": "830-point solderless breadboard, DuPont jumper wires, and push buttons"
       }
     ],
@@ -419,14 +419,14 @@
       "Included Extras": "5x Tactile Push Buttons"
     },
     "bulkPrices": [
-      { "minQty": 1, "maxQty": 9, "price": 150 },
       { "minQty": 10, "maxQty": 49, "price": 130 },
       { "minQty": 50, "maxQty": null, "price": 115 }
     ],
     "featured": false,
     "status": "published",
     "createdAt": "2026-12-16T10:00:00.000Z",
-    "updatedAt": "2026-12-16T10:00:00.000Z"
+    "updatedAt": "2026-12-16T10:00:00.000Z",
+    "publishedAt": "2026-12-16T10:00:00.000Z"
   },
   {
     "name": "Unpublished Draft Sensor Kit (Admin Only Test Item)",
@@ -443,6 +443,7 @@
     "featured": true,
     "status": "draft",
     "createdAt": "2026-12-25T00:00:00.000Z",
-    "updatedAt": "2026-12-25T00:00:00.000Z"
+    "updatedAt": "2026-12-25T00:00:00.000Z",
+    "publishedAt": null
   }
 ]
