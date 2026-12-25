@@ -1,0 +1,492 @@
+[
+  {
+    "name": "Arduino Uno R3 Compatible Development Board (ATmega328P)",
+    "sku": "NR-ARD-UNO-R3",
+    "categoryId": "boards-microcontrollers",
+    "description": "DEMO product entry. Standard ATmega328P microcontroller board with 14 digital I/O pins, 6 analog inputs, 16 MHz crystal oscillator, and USB Type-B interface for school projects and robotics prototyping.",
+    "price": 450,
+    "stockQuantity": 24,
+    "images": [
+      {
+        "url": "assets/images/products/microcontroller.jpg",
+        "alt": "Arduino Uno R3 compatible microcontroller development board"
+      },
+      {
+        "url": "assets/images/hero-workbench.jpg",
+        "alt": "Development board alongside robotics prototyping components"
+      }
+    ],
+    "specifications": {
+      "Microcontroller": "ATmega328P",
+      "Operating Voltage": "5V",
+      "Input Voltage (Recommended)": "7–12V DC",
+      "Digital I/O Pins": "14 (6 PWM outputs)",
+      "Analog Input Pins": "6",
+      "Flash Memory": "32 KB"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 450 },
+      { "minQty": 10, "maxQty": 24, "price": 410 },
+      { "minQty": 25, "maxQty": null, "price": 380 }
+    ],
+    "featured": true,
+    "status": "published",
+    "createdAt": "2026-12-18T10:00:00.000Z",
+    "updatedAt": "2026-12-18T10:00:00.000Z"
+  },
+  {
+    "name": "ESP32 DevKit V1 Wi-Fi + Bluetooth Dual-Core Board",
+    "sku": "NR-ESP32-DEVKIT",
+    "categoryId": "boards-microcontrollers",
+    "description": "DEMO product entry. Dual-core 240 MHz Tensilica LX6 MCU with integrated 2.4 GHz Wi-Fi and Bluetooth LE, 30-pin breadboard-friendly layout, and onboard CP2102/CH340 USB-UART bridge.",
+    "price": 390,
+    "stockQuantity": 18,
+    "images": [
+      {
+        "url": "assets/images/products/microcontroller.jpg",
+        "alt": "ESP32 Wi-Fi and Bluetooth dual-core development board"
+      }
+    ],
+    "specifications": {
+      "Processor": "Dual-Core Xtensa 32-bit LX6 (240 MHz)",
+      "Wireless": "Wi-Fi 802.11 b/g/n + Bluetooth 4.2 BLE",
+      "Logic Voltage": "3.3V",
+      "Flash": "4 MB",
+      "Interface": "Micro-USB / UART / SPI / I2C / ADC"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 390 },
+      { "minQty": 10, "maxQty": 49, "price": 355 },
+      { "minQty": 50, "maxQty": null, "price": 330 }
+    ],
+    "featured": true,
+    "status": "published",
+    "createdAt": "2026-12-20T11:30:00.000Z",
+    "updatedAt": "2026-12-20T11:30:00.000Z"
+  },
+  {
+    "name": "ESP8266 NodeMCU V3 Lua Wi-Fi Development Board",
+    "sku": "NR-ESP8266-NODEMCU",
+    "categoryId": "boards-microcontrollers",
+    "description": "DEMO product entry. Compact IoT development board built around the ESP-12E Wi-Fi module with integrated voltage regulator and USB-to-serial converter.",
+    "price": 260,
+    "stockQuantity": 4,
+    "images": [
+      {
+        "url": "assets/images/products/wireless-module.jpg",
+        "alt": "ESP8266 NodeMCU Wi-Fi development module"
+      }
+    ],
+    "specifications": {
+      "Chipset": "ESP8266 (ESP-12E)",
+      "Wi-Fi Standard": "IEEE 802.11 b/g/n (2.4 GHz)",
+      "Operating Voltage": "3.3V (5V via USB)",
+      "GPIO Pins": "11 Digital I/O + 1 Analog (10-bit)"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 260 },
+      { "minQty": 10, "maxQty": null, "price": 235 }
+    ],
+    "featured": false,
+    "status": "published",
+    "createdAt": "2026-12-10T09:15:00.000Z",
+    "updatedAt": "2026-12-10T09:15:00.000Z"
+  },
+  {
+    "name": "Arduino Nano V3.0 ATmega328P Compact Board",
+    "sku": "NR-ARD-NANO-V3",
+    "categoryId": "boards-microcontrollers",
+    "description": "DEMO product entry. Breadboard-ready compact Arduino Nano microcontroller board ideal for space-constrained wearable and robotics builds.",
+    "price": 295,
+    "stockQuantity": 15,
+    "images": [
+      {
+        "url": "assets/images/products/microcontroller.jpg",
+        "alt": "Arduino Nano V3 compact microcontroller board"
+      }
+    ],
+    "specifications": {
+      "Microcontroller": "ATmega328P",
+      "Operating Voltage": "5V",
+      "Clock Speed": "16 MHz",
+      "Form Factor": "30-pin DIP Breadboard Compatible"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 295 },
+      { "minQty": 10, "maxQty": null, "price": 265 }
+    ],
+    "featured": false,
+    "status": "published",
+    "createdAt": "2026-12-12T14:00:00.000Z",
+    "updatedAt": "2026-12-12T14:00:00.000Z"
+  },
+  {
+    "name": "NRF24L01 2.4 GHz Wireless RF Transceiver Module",
+    "sku": "NR-NRF24L01-STD",
+    "categoryId": "wireless-modules",
+    "description": "DEMO product entry. Ultra-low-power 2.4 GHz ISM band SPI wireless transceiver module with onboard PCB meander antenna for RC controllers and wireless telemetry.",
+    "price": 110,
+    "stockQuantity": 32,
+    "images": [
+      {
+        "url": "assets/images/products/wireless-module.jpg",
+        "alt": "NRF24L01 2.4 GHz RF transceiver module"
+      }
+    ],
+    "specifications": {
+      "Frequency": "2.4 GHz ISM Band",
+      "Operating Voltage": "1.9V – 3.6V (3.3V nominal)",
+      "Interface": "SPI",
+      "Data Rate": "250 kbps / 1 Mbps / 2 Mbps",
+      "Range (Line of Sight)": "Up to 100 m"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 110 },
+      { "minQty": 10, "maxQty": 49, "price": 95 },
+      { "minQty": 50, "maxQty": null, "price": 82 }
+    ],
+    "featured": true,
+    "status": "published",
+    "createdAt": "2026-12-21T08:45:00.000Z",
+    "updatedAt": "2026-12-21T08:45:00.000Z"
+  },
+  {
+    "name": "HC-05 Bluetooth Serial Transceiver Module (Master/Slave)",
+    "sku": "NR-BT-HC05",
+    "categoryId": "wireless-modules",
+    "description": "DEMO product entry. Classic Bluetooth 2.0+EDR SPP serial adapter module with 6-pin breakout board for smartphone-controlled Arduino robotics projects.",
+    "price": 240,
+    "stockQuantity": 0,
+    "images": [
+      {
+        "url": "assets/images/products/wireless-module.jpg",
+        "alt": "HC-05 Bluetooth serial transceiver module"
+      }
+    ],
+    "specifications": {
+      "Bluetooth Version": "V2.0 + EDR",
+      "Supply Voltage": "3.6V – 6V DC",
+      "Interface": "UART (TX/RX, 3.3V logic)",
+      "Default Baud Rate": "9600 bps"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 240 },
+      { "minQty": 10, "maxQty": null, "price": 215 }
+    ],
+    "featured": false,
+    "status": "published",
+    "createdAt": "2026-12-05T12:00:00.000Z",
+    "updatedAt": "2026-12-05T12:00:00.000Z"
+  },
+  {
+    "name": "HC-SR04 Ultrasonic Distance Sensor Module",
+    "sku": "NR-SEN-HCSR04",
+    "categoryId": "sensors",
+    "description": "DEMO product entry. Non-contact 40 kHz ultrasonic ranging sensor providing 2 cm to 400 cm distance measurement with up to 3 mm accuracy for obstacle-avoiding robots.",
+    "price": 85,
+    "stockQuantity": 45,
+    "images": [
+      {
+        "url": "assets/images/products/sensor.jpg",
+        "alt": "HC-SR04 ultrasonic distance sensor module"
+      }
+    ],
+    "specifications": {
+      "Operating Voltage": "5V DC",
+      "Measuring Range": "2 cm – 400 cm",
+      "Measuring Angle": "15 degrees",
+      "Working Current": "15 mA",
+      "Pins": "VCC, Trig, Echo, GND"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 85 },
+      { "minQty": 10, "maxQty": 49, "price": 74 },
+      { "minQty": 50, "maxQty": null, "price": 65 }
+    ],
+    "featured": true,
+    "status": "published",
+    "createdAt": "2026-12-22T10:15:00.000Z",
+    "updatedAt": "2026-12-22T10:15:00.000Z"
+  },
+  {
+    "name": "IR Obstacle Avoidance Sensor Module (LM393)",
+    "sku": "NR-SEN-IR-OBST",
+    "categoryId": "sensors",
+    "description": "DEMO product entry. Infrared proximity sensor with adjustable detection potentiometer and LM393 comparator output for line-follower and obstacle-detection bots.",
+    "price": 45,
+    "stockQuantity": 60,
+    "images": [
+      {
+        "url": "assets/images/products/sensor.jpg",
+        "alt": "IR obstacle avoidance sensor module"
+      }
+    ],
+    "specifications": {
+      "Operating Voltage": "3.3V – 5V DC",
+      "Detection Distance": "2 cm – 30 cm (adjustable)",
+      "Output Type": "Digital (Active Low)",
+      "Comparator IC": "LM393"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 45 },
+      { "minQty": 10, "maxQty": 49, "price": 38 },
+      { "minQty": 50, "maxQty": null, "price": 32 }
+    ],
+    "featured": false,
+    "status": "published",
+    "createdAt": "2026-12-14T16:20:00.000Z",
+    "updatedAt": "2026-12-14T16:20:00.000Z"
+  },
+  {
+    "name": "DHT11 Digital Temperature & Humidity Sensor Module",
+    "sku": "NR-SEN-DHT11",
+    "categoryId": "sensors",
+    "description": "DEMO product entry. Calibrated single-wire digital humidity and temperature sensor breakout with pull-up resistor onboard for weather stations and smart-home builds.",
+    "price": 95,
+    "stockQuantity": 3,
+    "images": [
+      {
+        "url": "assets/images/products/sensor.jpg",
+        "alt": "DHT11 temperature and humidity sensor module"
+      }
+    ],
+    "specifications": {
+      "Supply Voltage": "3.3V – 5.5V DC",
+      "Temperature Range": "0°C to 50°C (±2°C)",
+      "Humidity Range": "20% to 90% RH (±5%)",
+      "Output": "Single-wire digital serial"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 95 },
+      { "minQty": 10, "maxQty": null, "price": 82 }
+    ],
+    "featured": false,
+    "status": "published",
+    "createdAt": "2026-12-11T13:10:00.000Z",
+    "updatedAt": "2026-12-11T13:10:00.000Z"
+  },
+  {
+    "name": "BO Geared DC Motor (Dual Shaft 150 RPM) + 65mm Wheel",
+    "sku": "NR-MOT-BO-65MM",
+    "categoryId": "motors-wheels",
+    "description": "DEMO product entry. Lightweight yellow BO geared DC motor paired with a high-grip 65mm rubber-tread robotics wheel for 2WD and 4WD student robotics platforms.",
+    "price": 120,
+    "stockQuantity": 36,
+    "images": [
+      {
+        "url": "assets/images/products/motor-wheel.jpg",
+        "alt": "BO geared DC motor with 65mm rubber robotics wheel"
+      }
+    ],
+    "specifications": {
+      "Operating Voltage": "3V – 12V DC (6V recommended)",
+      "No-Load Speed": "~150 RPM at 6V",
+      "Wheel Diameter": "65 mm",
+      "Wheel Width": "26 mm",
+      "Gearbox Ratio": "1:48"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 120 },
+      { "minQty": 10, "maxQty": 49, "price": 105 },
+      { "minQty": 50, "maxQty": null, "price": 92 }
+    ],
+    "featured": true,
+    "status": "published",
+    "createdAt": "2026-12-19T15:00:00.000Z",
+    "updatedAt": "2026-12-19T15:00:00.000Z"
+  },
+  {
+    "name": "SG90 9g Micro Servo Motor (180° Rotation)",
+    "sku": "NR-MOT-SG90",
+    "categoryId": "motors-wheels",
+    "description": "DEMO product entry. Standard 9g micro servo actuator with 3-pin PWM control cable and horn kit for robotic arms, ultrasonic pan mounts, and RC planes.",
+    "price": 115,
+    "stockQuantity": 22,
+    "images": [
+      {
+        "url": "assets/images/products/robotics.jpg",
+        "alt": "Micro servo motor on robotics platform"
+      }
+    ],
+    "specifications": {
+      "Operating Voltage": "4.8V – 6.0V DC",
+      "Stall Torque": "1.8 kg·cm (at 4.8V)",
+      "Rotation Angle": "180 degrees",
+      "Weight": "9 g"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 115 },
+      { "minQty": 10, "maxQty": null, "price": 98 }
+    ],
+    "featured": false,
+    "status": "published",
+    "createdAt": "2026-12-13T11:00:00.000Z",
+    "updatedAt": "2026-12-13T11:00:00.000Z"
+  },
+  {
+    "name": "18650 3.7V Lithium-Ion Rechargeable Cell + 2-Slot Holder",
+    "sku": "NR-BAT-18650-KIT",
+    "categoryId": "batteries-power",
+    "description": "DEMO product entry. Rechargeable 3.7V 18650 Li-ion cells with matching 2-slot series battery holder featuring spring contacts and wire leads for portable robotics power.",
+    "price": 195,
+    "stockQuantity": 28,
+    "images": [
+      {
+        "url": "assets/images/products/battery.jpg",
+        "alt": "18650 rechargeable lithium-ion batteries and 2-slot holder"
+      }
+    ],
+    "specifications": {
+      "Nominal Voltage": "3.7V per cell (7.4V in 2S holder)",
+      "Form Factor": "18650 Cylindrical",
+      "Holder Type": "2-Slot Series with Wire Leads",
+      "Recommended Charging": "TP4056 / 2S BMS"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 195 },
+      { "minQty": 10, "maxQty": 49, "price": 175 },
+      { "minQty": 50, "maxQty": null, "price": 160 }
+    ],
+    "featured": true,
+    "status": "published",
+    "createdAt": "2026-12-23T09:30:00.000Z",
+    "updatedAt": "2026-12-23T09:30:00.000Z"
+  },
+  {
+    "name": "TP4056 1A Li-Ion Battery Charger Module (Type-C with Protection)",
+    "sku": "NR-PWR-TP4056-TC",
+    "categoryId": "batteries-power",
+    "description": "DEMO product entry. Single-cell 18650 lithium-ion charging board with USB Type-C input and DW01A over-charge/over-discharge protection IC.",
+    "price": 40,
+    "stockQuantity": 0,
+    "images": [
+      {
+        "url": "assets/images/products/battery.jpg",
+        "alt": "18650 battery power management accessories"
+      }
+    ],
+    "specifications": {
+      "Input Interface": "USB Type-C (5V)",
+      "Charge Cut-off Voltage": "4.2V ±1%",
+      "Max Charge Current": "1000 mA",
+      "Protection": "Over-charge, over-discharge, over-current"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 40 },
+      { "minQty": 10, "maxQty": null, "price": 32 }
+    ],
+    "featured": false,
+    "status": "published",
+    "createdAt": "2026-12-07T08:00:00.000Z",
+    "updatedAt": "2026-12-07T08:00:00.000Z"
+  },
+  {
+    "name": "L298N Dual H-Bridge DC & Stepper Motor Driver Module",
+    "sku": "NR-DRV-L298N",
+    "categoryId": "motor-drivers",
+    "description": "DEMO product entry. Heavy-duty dual full-bridge motor driver capable of driving two DC motors or one bipolar stepper motor up to 2A per channel, with onboard 5V regulator.",
+    "price": 165,
+    "stockQuantity": 20,
+    "images": [
+      {
+        "url": "assets/images/products/motor-driver.jpg",
+        "alt": "L298N dual H-bridge motor driver module"
+      }
+    ],
+    "specifications": {
+      "Driver IC": "L298N Dual H-Bridge",
+      "Motor Supply Voltage": "5V – 35V DC",
+      "Peak Current": "2A per channel",
+      "Logic Voltage": "5V (onboard 78M05 regulator)",
+      "Heatsink": "Aluminum finned heatsink included"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 165 },
+      { "minQty": 10, "maxQty": 49, "price": 148 },
+      { "minQty": 50, "maxQty": null, "price": 135 }
+    ],
+    "featured": true,
+    "status": "published",
+    "createdAt": "2026-12-24T07:30:00.000Z",
+    "updatedAt": "2026-12-24T07:30:00.000Z"
+  },
+  {
+    "name": "2WD Smart Robot Car Chassis Kit + 12V Cooling Fan",
+    "sku": "NR-ROB-2WD-KIT",
+    "categoryId": "robotics-components",
+    "description": "DEMO product entry. Complete 2WD laser-cut chassis kit with brass standoffs, caster wheel, battery holder, and brushless DC cooling fan for Arduino and ESP32 robot builds.",
+    "price": 540,
+    "stockQuantity": 11,
+    "images": [
+      {
+        "url": "assets/images/products/robotics.jpg",
+        "alt": "2WD smart robot car chassis kit and cooling fan"
+      }
+    ],
+    "specifications": {
+      "Chassis Material": "Acrylic Deck with Brass Standoffs",
+      "Drive Configuration": "2WD + Front Caster",
+      "Cooling Fan": "12V DC Brushless",
+      "Compatibility": "Arduino Uno, ESP32, L298N"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 4, "price": 540 },
+      { "minQty": 5, "maxQty": null, "price": 490 }
+    ],
+    "featured": true,
+    "status": "published",
+    "createdAt": "2026-12-24T12:00:00.000Z",
+    "updatedAt": "2026-12-24T12:00:00.000Z"
+  },
+  {
+    "name": "830-Point Solderless Breadboard + 40-Pin Jumper Wire Set",
+    "sku": "NR-ACC-BB830-KIT",
+    "categoryId": "other-components",
+    "description": "DEMO product entry. Full-size MB-102 830-tie-point solderless breadboard bundled with color-coded DuPont jumper wires and tactile push switches for school and lab prototyping.",
+    "price": 150,
+    "stockQuantity": 40,
+    "images": [
+      {
+        "url": "assets/images/products/accessories.jpg",
+        "alt": "830-point breadboard, DuPont jumper wires, and push buttons"
+      }
+    ],
+    "specifications": {
+      "Tie Points": "830 (630 IC area + 200 power rails)",
+      "Wire Gauge Support": "20–29 AWG",
+      "Jumper Wires": "40-pin Ribbon (20 cm)",
+      "Included Extras": "5x Tactile Push Buttons"
+    },
+    "bulkPrices": [
+      { "minQty": 1, "maxQty": 9, "price": 150 },
+      { "minQty": 10, "maxQty": 49, "price": 130 },
+      { "minQty": 50, "maxQty": null, "price": 115 }
+    ],
+    "featured": false,
+    "status": "published",
+    "createdAt": "2026-12-16T10:00:00.000Z",
+    "updatedAt": "2026-12-16T10:00:00.000Z"
+  },
+  {
+    "name": "Unpublished Draft Sensor Kit (Admin Only Test Item)",
+    "sku": "NR-DRAFT-TEST-01",
+    "categoryId": "sensors",
+    "description": "This draft item must never be displayed on the public storefront or product detail page.",
+    "price": 999,
+    "stockQuantity": 5,
+    "images": [
+      {
+        "url": "assets/images/products/sensor.jpg",
+        "alt": "Draft sensor item"
+      }
+    ],
+    "specifications": {
+      "Status": "Draft only"
+    },
+    "bulkPrices": [],
+    "featured": true,
+    "status": "draft",
+    "createdAt": "2026-12-25T00:00:00.000Z",
+    "updatedAt": "2026-12-25T00:00:00.000Z"
+  }
+]

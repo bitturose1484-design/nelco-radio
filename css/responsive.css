@@ -1,0 +1,119 @@
+/* ==========================================================================
+   Nelco Radio — Responsive Breakpoints (Mobile-First)
+   ========================================================================== */
+
+@media (min-width: 640px) {
+  .hero-search {
+    flex-direction: row;
+  }
+
+  .hero-search .input-control {
+    flex: 1 1 auto;
+  }
+
+  .hero-search .btn {
+    flex-shrink: 0;
+  }
+
+  .product-card__actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filter-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-toolbar__search {
+    grid-column: 1 / -1;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .nav-toggle {
+    display: none;
+  }
+
+  .site-nav {
+    display: flex;
+    flex-direction: row;
+    position: static;
+    background: transparent;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .site-nav.is-open {
+    display: flex;
+    flex-direction: row;
+    position: static;
+    background: transparent;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .header-search {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 260px;
+    width: 100%;
+  }
+
+  .header-search .input-control {
+    min-height: 38px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .header-search .btn {
+    min-height: 38px;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 2.75rem;
+  }
+
+  .location-grid {
+    grid-template-columns: 1fr 1.15fr;
+    align-items: stretch;
+  }
+
+  .filter-toolbar {
+    grid-template-columns: 2fr 1.2fr 1fr 1fr auto;
+    align-items: end;
+  }
+
+  .filter-toolbar__search {
+    grid-column: auto;
+  }
+
+  .product-detail-layout {
+    grid-template-columns: 1fr 1.05fr;
+    gap: 2.5rem;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

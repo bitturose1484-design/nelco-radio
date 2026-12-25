@@ -1,0 +1,24 @@
+[
+  {
+    "id": "demo-ann-1",
+    "title": "DEMO: School & College Robotics Components Available",
+    "message": "DEMO notice: Sample catalogue prices and stock numbers are for Phase 1 demonstration only. Visit Nelco Radio at Thana Road, Dumka or send a WhatsApp enquiry once configured.",
+    "active": true,
+    "published": true,
+    "startAt": "2026-01-01T00:00:00.000Z",
+    "endAt": null,
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z"
+  },
+  {
+    "id": "demo-ann-draft",
+    "title": "Unpublished Draft Announcement (Must Stay Hidden)",
+    "message": "This unpublished announcement must never appear on the public website.",
+    "active": false,
+    "published": false,
+    "startAt": null,
+    "endAt": null,
+    "createdAt": "2026-12-02T09:00:00.000Z",
+    "updatedAt": "2026-12-02T09:00:00.000Z"
+  }
+]

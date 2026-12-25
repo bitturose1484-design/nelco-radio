@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Catalogue | Nelco Radio — Dumka</title>
+    <meta
+      name="description"
+      content="Search and filter Arduino, ESP32, NRF modules, sensors, DC motors, 18650 batteries, motor drivers, and robotics components at Nelco Radio, Dumka."
+    />
+    <link rel="canonical" href="products.html" />
+    <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Product Catalogue | Nelco Radio" />
+    <meta
+      property="og:description"
+      content="Browse electronics, robotics, and school project components in INR."
+    />
+    <meta property="og:image" content="assets/images/og-share.jpg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="demo-ribbon" role="note" aria-label="Demo mode notice">
+      <div class="container demo-ribbon__inner">
+        <span class="badge badge--demo">DEMO MODE</span>
+        <span>
+          Sample catalogue active: All displayed prices and stock quantities are DEMO data only.
+        </span>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="index.html" aria-label="Nelco Radio Home">
+          <img
+            class="brand-logo"
+            src="assets/logo/nelco-logo.svg"
+            alt="Nelco Radio — Electronics &amp; Robotics"
+            width="230"
+            height="48"
+          />
+        </a>
+
+        <form class="header-search" role="search" data-search-redirect>
+          <label class="sr-only" for="header-search-input">Search components or SKU</label>
+          <input
+            id="header-search-input"
+            class="input-control"
+            type="search"
+            name="q"
+            placeholder="Search name or SKU..."
+          />
+          <button class="btn btn--secondary btn--sm" type="submit">Find</button>
+        </form>
+
+        <button
+          id="nav-toggle"
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-nav"
+          aria-label="Toggle navigation menu"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+
+        <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
+          <a class="nav-link" href="index.html">Home</a>
+          <a class="nav-link" href="products.html" aria-current="page">Catalogue</a>
+          <a class="nav-link" href="contact.html">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="page-banner">
+        <div class="container">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="index.html">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Catalogue</span>
+          </nav>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem;">
+            <h1 class="section-title" style="margin:0;">Electronics &amp; Robotics Catalogue</h1>
+            <span class="badge badge--demo">DEMO CATALOGUE</span>
+          </div>
+          <p class="section-subtitle">
+            Search by component name or SKU, filter by category or stock status, and sort by price or date.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" aria-label="Product catalogue">
+        <div class="container">
+          <div class="filter-toolbar" role="region" aria-label="Catalogue filters">
+            <div class="filter-group filter-toolbar__search">
+              <label class="filter-label" for="filter-search">Search Name or SKU</label>
+              <input
+                id="filter-search"
+                class="input-control"
+                type="search"
+                placeholder="e.g. Arduino, ESP32, NR-DRV-L298N..."
+              />
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="filter-category">Category</label>
+              <select id="filter-category" class="select-control">
+                <option value="all">All Categories</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="filter-stock">Availability</label>
+              <select id="filter-stock" class="select-control">
+                <option value="all">All Stock Status</option>
+                <option value="in-stock">In Stock Only</option>
+                <option value="out-of-stock">Out of Stock Only</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="filter-sort">Sort By</label>
+              <select id="filter-sort" class="select-control">
+                <option value="recent">Recently Added</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <button
+                id="clear-filters-btn"
+                class="btn btn--ghost"
+                type="button"
+              >
+                Clear Filters
+              </button>
+            </div>
+          </div>
+
+          <div class="results-bar">
+            <span id="results-count" aria-live="polite">Loading products...</span>
+            <span>All prices in INR (₹) • WhatsApp enquiries only</span>
+          </div>
+
+          <div id="catalogue-grid" class="product-grid">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+
+          <div id="pagination-bar" class="pagination-bar" hidden>
+            <p id="pagination-status" style="margin:0; color:var(--text-secondary); font-size:0.9rem;"></p>
+            <button id="load-more-btn" class="btn btn--secondary" type="button">Load More</button>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="delivery-section"
+        class="section section--alt"
+        aria-label="Delivery information"
+      ></section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <img
+              src="assets/logo/nelco-logo.svg"
+              alt="Nelco Radio"
+              width="200"
+              height="42"
+              style="margin-bottom:0.75rem;"
+            />
+            <p style="color:var(--text-secondary); font-size:0.9rem; margin:0; max-width:34ch;">
+              Your Local Hub for Electronics &amp; Robotics Components in Dumka, Jharkhand.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="footer-heading">Navigation</h3>
+            <ul class="footer-links">
+              <li><a href="index.html">Home</a></li>
+              <li><a href="products.html">Product Catalogue</a></li>
+              <li><a href="contact.html">Contact &amp; Location</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-heading">Top Categories</h3>
+            <ul class="footer-links">
+              <li><a href="products.html?category=boards-microcontrollers">Boards &amp; Microcontrollers</a></li>
+              <li><a href="products.html?category=wireless-modules">Wireless Modules</a></li>
+              <li><a href="products.html?category=sensors">Sensors</a></li>
+              <li><a href="products.html?category=motors-wheels">Motors &amp; Wheels</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-heading">Store Info</h3>
+            <ul class="footer-links">
+              <li id="footer-address" style="color:var(--text-secondary); font-size:0.9rem;">
+                Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India
+              </li>
+              <li id="footer-phone" style="color:var(--text-muted); font-size:0.86rem;"></li>
+              <li id="footer-hours" style="color:var(--text-muted); font-size:0.86rem;"></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>&copy; <span id="footer-year"></span> Nelco Radio. All rights reserved.</span>
+          <span>Phase 1 Storefront • Demo prices &amp; stock labelled DEMO • WhatsApp enquiries only</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="js/products.js"></script>
+  </body>
+</html>

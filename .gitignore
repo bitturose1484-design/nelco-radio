@@ -1,0 +1,30 @@
+# Environment & secret files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*serviceAccountKey*.json
+*firebase-adminsdk*.json
+secrets/
+
+# Local Firebase & tooling caches
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebaserc
+node_modules/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Test outputs
+coverage/
+playwright-report/
+test-results/
