@@ -8,17 +8,19 @@
       name="description"
       content="Search and filter Arduino, ESP32, NRF modules, sensors, DC motors, 18650 batteries, motor drivers, and robotics components at Nelco Radio, Dumka."
     />
-    <!-- Production SEO: add <link rel="canonical" href="https://YOUR_DOMAIN/products.html" /> once live domain is configured -->
+    <link rel="canonical" href="https://nelco-radio.bitturose1484.workers.dev/products.html" />
     <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
 
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://nelco-radio.bitturose1484.workers.dev/products.html" />
     <meta property="og:title" content="Product Catalogue | Nelco Radio" />
     <meta
       property="og:description"
       content="Browse electronics, robotics, and school project components in INR."
     />
-    <meta property="og:image" content="assets/images/og-share.jpg" />
+    <meta property="og:image" content="https://nelco-radio.bitturose1484.workers.dev/assets/images/og-share.jpg" />
 
     <link rel="modulepreload" href="js/products.js" />
     <link rel="modulepreload" href="js/data-service.js" />
@@ -96,6 +98,7 @@
           <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
             <a class="nav-link" href="index.html">Home</a>
             <a class="nav-link" href="products.html" aria-current="page">Catalogue</a>
+            <a class="nav-link" href="index.html#categories-section">Categories</a>
             <a class="nav-link" href="contact.html">Contact</a>
           </nav>
         </div>
@@ -115,14 +118,13 @@
             <span class="badge badge--demo">Demo</span>
           </div>
           <p class="section-subtitle">
-            Search by part name or SKU, filter by category or stock status, and sort by price or date.
+            Search by part name, SKU, or specifications; filter by category, availability, or INR price range.
           </p>
         </div>
       </section>
 
       <section class="section" aria-label="Product catalogue">
         <div class="container">
-          <!-- Category Chips (Shown ONLY on Catalogue page) -->
           <div class="catalogue-chips-wrap" aria-label="Category quick filters">
             <div id="catalogue-category-chips" class="catalogue-chips"></div>
           </div>
@@ -145,12 +147,12 @@
               aria-label="Catalogue filters"
             >
               <div class="filter-group">
-                <label class="filter-label" for="filter-search">Search Name or SKU</label>
+                <label class="filter-label" for="filter-search">Search Name, SKU or Specs</label>
                 <input
                   id="filter-search"
                   class="input-control"
                   type="search"
-                  placeholder="e.g. ESP32 or NR-DRV..."
+                  placeholder="e.g. ESP32, 5V, or NR-DRV..."
                 />
               </div>
 
@@ -173,7 +175,7 @@
               </div>
 
               <div class="filter-group">
-                <span class="filter-label">Price Range (₹)</span>
+                <span class="filter-label">Price Range (&#8377;)</span>
                 <div class="price-range-row">
                   <label class="sr-only" for="filter-min-price">Minimum price in INR</label>
                   <input
@@ -183,9 +185,9 @@
                     min="0"
                     step="1"
                     inputmode="numeric"
-                    placeholder="Min ₹"
+                    placeholder="Min &#8377;"
                   />
-                  <span class="price-range-sep" aria-hidden="true">–</span>
+                  <span class="price-range-sep" aria-hidden="true">&ndash;</span>
                   <label class="sr-only" for="filter-max-price">Maximum price in INR</label>
                   <input
                     id="filter-max-price"
@@ -194,7 +196,7 @@
                     min="0"
                     step="1"
                     inputmode="numeric"
-                    placeholder="Max ₹"
+                    placeholder="Max &#8377;"
                   />
                 </div>
               </div>
@@ -212,7 +214,7 @@
                 <div class="catalogue-topbar__sort">
                   <label class="filter-label" for="filter-sort">Sort:</label>
                   <select id="filter-sort" class="select-control">
-                    <option value="recent">Recently Added</option>
+                    <option value="recent">Newest First</option>
                     <option value="price-asc">Price: Low to High</option>
                     <option value="price-desc">Price: High to Low</option>
                   </select>
@@ -255,11 +257,29 @@
           </div>
 
           <div>
-            <h3 class="footer-heading">Navigation</h3>
+            <h3 class="footer-heading">Storefront</h3>
             <ul class="footer-links">
               <li><a href="index.html">Home</a></li>
-              <li><a href="products.html">Catalogue</a></li>
-              <li><a href="contact.html">Contact</a></li>
+              <li><a href="products.html">Full Catalogue</a></li>
+              <li><a href="contact.html">Contact &amp; Map</a></li>
+              <li>
+                <a
+                  id="footer-directions"
+                  href="https://www.google.com/maps/search/?api=1&query=Thana+Road+Near+Sona+Hotel+Dumka+Jharkhand+814101+India"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Directions &nearr;</a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-heading">Categories</h3>
+            <ul id="footer-categories-list" class="footer-links">
+              <li><a href="products.html?category=boards-microcontrollers">Boards &amp; Microcontrollers</a></li>
+              <li><a href="products.html?category=wireless-modules">Wireless Modules</a></li>
+              <li><a href="products.html?category=sensors">Sensors</a></li>
+              <li><a href="products.html?category=motors-wheels">Motors &amp; Wheels</a></li>
             </ul>
           </div>
 
@@ -267,15 +287,15 @@
             <h3 class="footer-heading">Store Info</h3>
             <ul class="footer-links">
               <li id="footer-address" class="footer-info-text"></li>
-              <li id="footer-phone" class="footer-info-muted"></li>
-              <li id="footer-hours" class="footer-info-muted"></li>
+              <li id="footer-phone" class="footer-info-muted" hidden></li>
+              <li id="footer-hours" class="footer-info-muted" hidden></li>
             </ul>
           </div>
         </div>
 
         <div class="footer-bottom">
           <span>&copy; <span id="footer-year"></span> <span data-config-text="shopName">Nelco Radio</span>. All rights reserved.</span>
-          <span>Phase 1 Storefront • Demo prices &amp; stock labelled Demo</span>
+          <span>INR (&#8377;) Pricing &bull; Demo catalogue mode active</span>
         </div>
       </div>
     </footer>

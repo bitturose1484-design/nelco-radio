@@ -6,19 +6,21 @@
     <title>Contact &amp; Store Location | Nelco Radio — Dumka</title>
     <meta
       name="description"
-      content="Visit Nelco Radio at Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India. Get directions, check opening hours, or send a WhatsApp enquiry."
+      content="Visit Nelco Radio at Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India. Get directions, check verified store details, or send a WhatsApp enquiry."
     />
-    <!-- Production SEO: add <link rel="canonical" href="https://YOUR_DOMAIN/contact.html" /> once live domain is configured -->
+    <link rel="canonical" href="https://nelco-radio.bitturose1484.workers.dev/contact.html" />
     <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
 
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://nelco-radio.bitturose1484.workers.dev/contact.html" />
     <meta property="og:title" content="Contact &amp; Store Location | Nelco Radio" />
     <meta
       property="og:description"
       content="Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India."
     />
-    <meta property="og:image" content="assets/images/og-share.jpg" />
+    <meta property="og:image" content="https://nelco-radio.bitturose1484.workers.dev/assets/images/og-share.jpg" />
 
     <link rel="modulepreload" href="js/contact.js" />
     <link rel="modulepreload" href="js/data-service.js" />
@@ -26,6 +28,25 @@
 
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ElectronicsStore",
+        "name": "Nelco Radio",
+        "url": "https://nelco-radio.bitturose1484.workers.dev/contact.html",
+        "description": "Your Local Hub for Electronics & Robotics Components",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Thana Road, Near Sona Hotel",
+          "addressLocality": "Dumka",
+          "addressRegion": "Jharkhand",
+          "postalCode": "814101",
+          "addressCountry": "IN"
+        },
+        "currenciesAccepted": "INR"
+      }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -96,6 +117,7 @@
           <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
             <a class="nav-link" href="index.html">Home</a>
             <a class="nav-link" href="products.html">Catalogue</a>
+            <a class="nav-link" href="index.html#categories-section">Categories</a>
             <a class="nav-link" href="contact.html" aria-current="page">Contact</a>
           </nav>
         </div>
@@ -161,9 +183,39 @@
         </div>
       </section>
 
+      <section class="section section--alt" aria-labelledby="enquiry-guide-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-eyebrow">Customer Workflow</span>
+              <h2 id="enquiry-guide-heading" class="section-title">How Component Enquiries Work</h2>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="enquiry-steps">
+              <div class="enquiry-step">
+                <span class="enquiry-step__num">1</span>
+                <h3 class="enquiry-step__title">Find Component &amp; SKU</h3>
+                <p class="enquiry-step__text">Browse the online catalogue by category, availability, or electrical specs and note the part SKU.</p>
+              </div>
+              <div class="enquiry-step">
+                <span class="enquiry-step__num">2</span>
+                <h3 class="enquiry-step__title">Check Quantity Tiers</h3>
+                <p class="enquiry-step__text">Use the quantity estimator on any product page to review unit and bulk tier rates before contacting us.</p>
+              </div>
+              <div class="enquiry-step">
+                <span class="enquiry-step__num">3</span>
+                <h3 class="enquiry-step__title">Visit Store or Enquire</h3>
+                <p class="enquiry-step__text">Use Google Maps directions to visit our Thana Road counter in Dumka, or send a WhatsApp enquiry once active.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section
         id="delivery-section"
-        class="section section--alt"
+        class="section"
         aria-label="Delivery information"
         hidden
       ></section>
@@ -186,11 +238,29 @@
           </div>
 
           <div>
-            <h3 class="footer-heading">Navigation</h3>
+            <h3 class="footer-heading">Storefront</h3>
             <ul class="footer-links">
               <li><a href="index.html">Home</a></li>
-              <li><a href="products.html">Catalogue</a></li>
-              <li><a href="contact.html">Contact</a></li>
+              <li><a href="products.html">Full Catalogue</a></li>
+              <li><a href="contact.html">Contact &amp; Map</a></li>
+              <li>
+                <a
+                  id="footer-directions"
+                  href="https://www.google.com/maps/search/?api=1&query=Thana+Road+Near+Sona+Hotel+Dumka+Jharkhand+814101+India"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Directions &nearr;</a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-heading">Categories</h3>
+            <ul id="footer-categories-list" class="footer-links">
+              <li><a href="products.html?category=boards-microcontrollers">Boards &amp; Microcontrollers</a></li>
+              <li><a href="products.html?category=wireless-modules">Wireless Modules</a></li>
+              <li><a href="products.html?category=sensors">Sensors</a></li>
+              <li><a href="products.html?category=motors-wheels">Motors &amp; Wheels</a></li>
             </ul>
           </div>
 
@@ -198,15 +268,15 @@
             <h3 class="footer-heading">Store Info</h3>
             <ul class="footer-links">
               <li id="footer-address" class="footer-info-text"></li>
-              <li id="footer-phone" class="footer-info-muted"></li>
-              <li id="footer-hours" class="footer-info-muted"></li>
+              <li id="footer-phone" class="footer-info-muted" hidden></li>
+              <li id="footer-hours" class="footer-info-muted" hidden></li>
             </ul>
           </div>
         </div>
 
         <div class="footer-bottom">
           <span>&copy; <span id="footer-year"></span> <span data-config-text="shopName">Nelco Radio</span>. All rights reserved.</span>
-          <span>Phase 1 Storefront • Demo prices &amp; stock labelled Demo</span>
+          <span>INR (&#8377;) Pricing &bull; Demo catalogue mode active</span>
         </div>
       </div>
     </footer>

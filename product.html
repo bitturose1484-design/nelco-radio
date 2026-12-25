@@ -8,17 +8,19 @@
       name="description"
       content="View component specifications, INR pricing, stock status, and bulk pricing tiers at Nelco Radio, Dumka."
     />
-    <!-- Production SEO: add <link rel="canonical" href="https://YOUR_DOMAIN/product.html" /> once live domain is configured -->
+    <link rel="canonical" href="https://nelco-radio.bitturose1484.workers.dev/product.html" />
     <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
 
     <meta property="og:type" content="product" />
+    <meta property="og:url" content="https://nelco-radio.bitturose1484.workers.dev/product.html" />
     <meta property="og:title" content="Product Details | Nelco Radio" />
     <meta
       property="og:description"
       content="Electronics & robotics components available for WhatsApp enquiry at Nelco Radio, Dumka."
     />
-    <meta property="og:image" content="assets/images/og-share.jpg" />
+    <meta property="og:image" content="https://nelco-radio.bitturose1484.workers.dev/assets/images/og-share.jpg" />
 
     <link rel="modulepreload" href="js/product-details.js" />
     <link rel="modulepreload" href="js/data-service.js" />
@@ -96,6 +98,7 @@
           <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
             <a class="nav-link" href="index.html">Home</a>
             <a class="nav-link" href="products.html" aria-current="page">Catalogue</a>
+            <a class="nav-link" href="index.html#categories-section">Categories</a>
             <a class="nav-link" href="contact.html">Contact</a>
           </nav>
         </div>
@@ -147,11 +150,29 @@
           </div>
 
           <div>
-            <h3 class="footer-heading">Navigation</h3>
+            <h3 class="footer-heading">Storefront</h3>
             <ul class="footer-links">
               <li><a href="index.html">Home</a></li>
-              <li><a href="products.html">Catalogue</a></li>
-              <li><a href="contact.html">Contact</a></li>
+              <li><a href="products.html">Full Catalogue</a></li>
+              <li><a href="contact.html">Contact &amp; Map</a></li>
+              <li>
+                <a
+                  id="footer-directions"
+                  href="https://www.google.com/maps/search/?api=1&query=Thana+Road+Near+Sona+Hotel+Dumka+Jharkhand+814101+India"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Directions &nearr;</a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-heading">Categories</h3>
+            <ul id="footer-categories-list" class="footer-links">
+              <li><a href="products.html?category=boards-microcontrollers">Boards &amp; Microcontrollers</a></li>
+              <li><a href="products.html?category=wireless-modules">Wireless Modules</a></li>
+              <li><a href="products.html?category=sensors">Sensors</a></li>
+              <li><a href="products.html?category=motors-wheels">Motors &amp; Wheels</a></li>
             </ul>
           </div>
 
@@ -159,15 +180,15 @@
             <h3 class="footer-heading">Store Info</h3>
             <ul class="footer-links">
               <li id="footer-address" class="footer-info-text"></li>
-              <li id="footer-phone" class="footer-info-muted"></li>
-              <li id="footer-hours" class="footer-info-muted"></li>
+              <li id="footer-phone" class="footer-info-muted" hidden></li>
+              <li id="footer-hours" class="footer-info-muted" hidden></li>
             </ul>
           </div>
         </div>
 
         <div class="footer-bottom">
           <span>&copy; <span id="footer-year"></span> <span data-config-text="shopName">Nelco Radio</span>. All rights reserved.</span>
-          <span>Phase 1 Storefront • Demo prices &amp; stock labelled Demo</span>
+          <span>INR (&#8377;) Pricing &bull; Demo catalogue mode active</span>
         </div>
       </div>
     </footer>

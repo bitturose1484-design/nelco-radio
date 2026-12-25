@@ -5,7 +5,8 @@
     "description": "Arduino, ESP32, ESP8266, and development boards",
     "order": 1,
     "enabled": true,
-    "icon": "cpu"
+    "icon": "cpu",
+    "image": "assets/images/products/arduino-uno-r3.webp"
   },
   {
     "id": "wireless-modules",
@@ -13,7 +14,8 @@
     "description": "NRF24L01, Bluetooth, Wi-Fi, and RF transceivers",
     "order": 2,
     "enabled": true,
-    "icon": "wifi"
+    "icon": "wifi",
+    "image": ""
   },
   {
     "id": "sensors",
@@ -21,7 +23,8 @@
     "description": "Ultrasonic, IR, temperature, gas, and motion sensors",
     "order": 3,
     "enabled": true,
-    "icon": "radar"
+    "icon": "radar",
+    "image": "assets/images/products/hc-sr04.webp"
   },
   {
     "id": "motors-wheels",
@@ -29,7 +32,8 @@
     "description": "BO geared motors, DC motors, servos, and robot wheels",
     "order": 4,
     "enabled": true,
-    "icon": "cog"
+    "icon": "cog",
+    "image": "assets/images/products/bo-motor-wheel.webp"
   },
   {
     "id": "batteries-power",
@@ -37,7 +41,8 @@
     "description": "18650 Li-ion cells, holders, BMS, and buck converters",
     "order": 5,
     "enabled": true,
-    "icon": "battery"
+    "icon": "battery",
+    "image": "assets/images/products/battery-18650-kit.webp"
   },
   {
     "id": "motor-drivers",
@@ -45,7 +50,8 @@
     "description": "L298N, L293D, and high-current H-bridge driver modules",
     "order": 6,
     "enabled": true,
-    "icon": "circuit"
+    "icon": "circuit",
+    "image": "assets/images/products/l298n-driver.webp"
   },
   {
     "id": "robotics-components",
@@ -53,7 +59,8 @@
     "description": "2WD/4WD chassis kits, cooling fans, and brackets",
     "order": 7,
     "enabled": true,
-    "icon": "bot"
+    "icon": "bot",
+    "image": "assets/images/products/robotics-2wd-kit.webp"
   },
   {
     "id": "other-components",
@@ -61,6 +68,7 @@
     "description": "Breadboards, jumper wires, switches, and school project parts",
     "order": 8,
     "enabled": true,
-    "icon": "layers"
+    "icon": "layers",
+    "image": "assets/images/products/breadboard-830-kit.webp"
   }
 ]
