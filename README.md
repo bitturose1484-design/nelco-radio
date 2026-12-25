@@ -3,83 +3,82 @@
 **Your Local Hub for Electronics & Robotics Components**  
 Thana Road, Near Sona Hotel, Dumka, Jharkhand 814101, India.
 
-> **Current Stage:** Stage 1 — Storefront Audit, Fixes & Smooth UI (Local JSON Demo Mode; Firebase Stage 2 pending approval).
+> **Branch:** `ui-redesign-fix`  
+> **Active Mode:** Demo Mode (`sample-data/*.json` — Firebase configuration intentionally left empty until project credentials and verified administrator email are supplied).
 
-## 1. Project Overview
+## 1. Architecture & Features
 
-Nelco Radio is a mobile-first web application built for an electronics, robotics, and DIY components store. Customers can browse enabled categories, search components by name or SKU, filter by availability and INR price range, sort by price or publication date (`publishedAt`), share filterable catalogue URLs with Browser Back/Forward & scroll restoration, view bulk pricing tiers and technical specifications, and send WhatsApp product enquiries once configured (no online payment or checkout).
+- **Five-Scene Cinematic Introduction (`css/intro.css`, `js/intro.js`):** Non-blocking SVG/CSS opening sequence with persistent `Skip Intro` (`Esc`), `sessionStorage` returning-visit bypass, `Replay Intro` controls, zero blocking videos/audio, and `prefers-reduced-motion: reduce` support.
+- **Dark-Cinematic Design System (`css/style.css`, `css/responsive.css`):** Obsidian/graphite tokens (`#090C11`, `#111620`, `#171E2B`), electric-blue/cyan highlights (`#1D4ED8`, `#22D3EE`), studio-tray framing (`#EEF2F6`) for SKU-specific `.webp` cutouts, and dark grid `"Photo coming soon"` placeholders.
+- **Public Storefront Pages:**
+  - `index.html`: Header/Search, Hero workbench banner, `#about` Brand Introduction, Component Categories, 4 Featured Products, 4 New Arrivals (`publishedAt`), Why Nelco Radio, `#showcase` 3-panel Editorial Hardware Showcase, Store Contact block, Footer.
+  - `products.html`: Horizontal category chips (`360px`-safe), search (name/SKU/specs), Category, Availability, **Featured Products Only**, INR price range, sorting, active filter chips, `Load More` pagination, URL query sync (`pushState`/`popstate`), and scroll position restoration.
+  - `product.html`: Shareable URL (`product.html?id=URL_ENCODED_SKU`), gallery thumbnails, specs table, bulk pricing estimator, Share button, WhatsApp enquiry safety guard, related products, draft/invalid SKU recovery, dynamic canonical/OG/JSON-LD.
+  - `contact.html`: Verified Dumka store address, directions link, Google Maps embed with clean fallback, conditional phone/WhatsApp/hours & delivery section.
+- **Firebase & Admin Preparation:**
+  - `admin/index.html`, `css/admin.css`, `js/admin.js`, `js/firebase-client.js`
+  - `firestore.rules`, `storage.rules`, `firestore.indexes.json`, `firebase.json`
+  - `/admin/` enforces a fail-closed `"Firebase Configuration Is Not Set"` blocker until real Firebase credentials and the verified admin email allowlist are configured.
 
-## 2. Technology Stack
-
-- **Frontend:** HTML5, CSS3 (Vanilla CSS, light retail theme, system fonts, zero blocking external fonts), Modular Vanilla JavaScript (ES Modules)
-- **Media:** Compressed WebP hero (`960×540`) and matched product images (`640×480`) with `Photo coming soon` fallback
-- **Phase 1 Data:** Local JSON files in `sample-data/` (`Demo` labelled)
-- **Planned (Stages 2–5):** Firebase Authentication, Cloud Firestore, Firebase Storage, Firebase App Check, Firebase Hosting
-
-## 3. Folder Structure
+## 2. Folder Structure
 
 ```text
 nelco-radio/
-├── index.html               # Homepage (Header/Search, Compact Hero, Categories, 4 Image-Backed Featured, 4 Image-Backed New Arrivals, Contact, Footer)
-├── products.html            # Catalogue (category chips, sidebar filters, price range, search, sorting, Load More, URL history)
-├── product.html             # Shareable product detail page (product.html?id=URL_ENCODED_SKU)
-├── contact.html             # Store location, map fallback, directions, verified contact fields, delivery section
+├── index.html
+├── products.html
+├── product.html
+├── contact.html
+├── admin/
+│   └── index.html
 ├── css/
-│   ├── style.css            # Clean light electronics retail design system (44px+ touch targets)
-│   └── responsive.css       # Mobile-first breakpoints (360px 2-up cards -> 1440px desktop)
+│   ├── style.css
+│   ├── responsive.css
+│   ├── intro.css
+│   └── admin.css
 ├── js/
-│   ├── config.js            # Centralized shop configuration (phone/WhatsApp/hours blank; delivery disabled by default)
-│   ├── utils.js             # INR formatting (no .00), SKU validation, stock derivation, Photo placeholder helper
-│   ├── data-service.js      # Local JSON loader, enabled categories filter, publishedAt & Section 9.4 bulk tier validation
-│   ├── whatsapp.js          # WhatsApp enquiry builder (name, SKU, price, URL) & safe disabled state
-│   ├── components.js        # Shared minimal clickable product cards, verified contact block, delivery panel, nav/search
-│   ├── main.js              # Homepage controller (image-backed Featured & New Arrivals sorted by publishedAt)
-│   ├── products.js          # Catalogue controller (event delegation, 150ms debounce, pushState/popstate, scroll restoration)
-│   ├── product-details.js   # Product detail controller, bulk estimator, & JSON-LD structured data
-│   └── contact.js           # Contact page & Google Maps embed with fallback link
+│   ├── config.js
+│   ├── utils.js
+│   ├── data-service.js
+│   ├── firebase-client.js
+│   ├── whatsapp.js
+│   ├── components.js
+│   ├── intro.js
+│   ├── main.js
+│   ├── products.js
+│   ├── product-details.js
+│   ├── contact.js
+│   └── admin.js
 ├── assets/
-│   ├── logo/                # Custom SVG logo & mark
-│   ├── icons/               # Custom SVG favicon
-│   └── images/              # Optimized hero WebP, OG preview JPG, and 1:1 product-matched WebP images
+│   ├── logo/
+│   ├── icons/
+│   └── images/
 ├── sample-data/
-│   ├── categories.json      # 8 initial enabled categories
-│   ├── products.json        # 16 published demo items + 1 draft item (excluded publicly)
-│   └── announcements.json   # Preserved data file (hidden on public storefront per Stage 1 spec)
+├── firestore.rules
+├── storage.rules
+├── firestore.indexes.json
+├── firebase.json
 ├── robots.txt
-├── sitemap.xml
-└── .gitignore
+└── sitemap.xml
 ```
 
-## 4. How to Run the Local Website
+## 3. Running Locally
 
-Because the storefront uses ES Modules (`<script type="module">`) and `fetch()` for local JSON files, run it via a local HTTP server (do not open HTML files directly with `file://`).
+Because the app uses native ES Modules (`<script type="module">`), serve via HTTP rather than `file://`:
 
 ```bash
-cd nelco-radio
 python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080` in your browser.
+Open `http://localhost:8080`.
 
-## 5. SEO & Live Deployment Configuration
+## 4. Remaining Steps Before Enabling Firebase / Admin Production Mode
 
-Canonical tags, Open Graph tags, JSON-LD structured data, and `sitemap.xml` are synchronized to the verified deployment URL (`https://nelco-radio.bitturose1484.workers.dev`) set in `js/config.js`. If moving to Firebase Hosting or a custom domain in Stage 5, update `siteUrl` in `js/config.js`, canonical/OG URLs in HTML `<head>`, JSON-LD `url`, and `sitemap.xml` together.
+1. Populate `FIREBASE_CONFIG` inside `js/config.js` with your real Firebase Web App credentials.
+2. Insert your single verified admin email into `isAdmin()` in both `firestore.rules` and `storage.rules` (replacing `[]`).
+3. Enable Firebase Authentication (Email/Password + verified email), Cloud Firestore, and Firebase Storage, then deploy rules & indexes (`firestore.rules`, `storage.rules`, `firestore.indexes.json`).
+4. Configure verified store contact fields (`phone`, `whatsapp`, `hours`, `delivery`) in `publicSettings/shop` via `/admin/`.
 
-## 6. GitHub Repository Status & Workflow
+## 5. Git Workflow
 
-- **Repository:** `https://github.com/bitturose1484-design/nelco-radio`
-- **Intended Visibility:** Private
-- **Observed GitHub Visibility (`gh repo view`):** **PUBLIC** (`isPrivate: false`). Change repository visibility in GitHub Repository Settings if private access is required.
-- **Active Redesign Branch:** `ui-redesign-fix`
-- **Clone & Update:**
-  ```bash
-  git clone https://github.com/bitturose1484-design/nelco-radio.git
-  git checkout ui-redesign-fix
-  git pull origin ui-redesign-fix
-  ```
-- **Commit & Push Changes:**
-  ```bash
-  git add .
-  git commit -m "Describe your change"
-  git push -u origin ui-redesign-fix
-  ```
+- **Active branch:** `ui-redesign-fix`
+- **Repository:** `https://github.com/bitturose1484-design/nelco-radio` (observed `PUBLIC` on GitHub — toggle visibility in GitHub Settings if private visibility is desired)

@@ -16,12 +16,14 @@ import {
   getCategories,
   getPublicSettings,
   getPublishedProducts,
+  loadPublicSettings,
 } from "./data-service.js";
 import {
   initSharedChrome,
   renderProductGrid,
   renderShopContactSummary,
 } from "./components.js";
+import { initCinematicIntro } from "./intro.js";
 import { attachImageFallbacks, escapeHtml, getIconSvg } from "./utils.js";
 
 // Pre-start deduped data fetches immediately while DOM finishes parsing
@@ -163,15 +165,18 @@ async function loadHomepageSections(forceRefresh = false) {
   }
 }
 
-function initHomepage() {
+async function initHomepage() {
+  initCinematicIntro();
   initSharedChrome();
-  const settings = getPublicSettings();
 
-  renderShopContactSummary(
-    document.getElementById("home-contact-summary"),
-    settings,
-    { compact: true }
-  );
+  const contactEl = document.getElementById("home-contact-summary");
+  try {
+    const settings = await loadPublicSettings();
+    renderShopContactSummary(contactEl, settings, { compact: true });
+  } catch (err) {
+    console.error("Failed to load public store settings:", err);
+    renderShopContactSummary(contactEl, getPublicSettings(), { compact: true });
+  }
 
   loadHomepageSections(false);
 }

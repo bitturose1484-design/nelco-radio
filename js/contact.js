@@ -6,7 +6,7 @@
  * control is never occluded by the iframe, and renders owner-controlled delivery info.
  */
 
-import { getPublicSettings } from "./data-service.js";
+import { loadPublicSettings } from "./data-service.js";
 import {
   initSharedChrome,
   renderDeliverySection,
@@ -20,9 +20,21 @@ function showMapFallback() {
   if (fallback) fallback.hidden = false;
 }
 
-function initContactPage() {
+async function initContactPage() {
   initSharedChrome();
-  const settings = getPublicSettings();
+
+  let settings;
+  try {
+    settings = await loadPublicSettings();
+  } catch (err) {
+    console.error("Failed to load contact settings:", err);
+    const panel = document.getElementById("contact-details-panel");
+    if (panel) {
+      panel.innerHTML = `<div class="state-box" role="alert"><h2 class="state-box__title">Unable to load store details</h2><p class="state-box__text">Please check your connection and try again.</p><button type="button" class="btn btn--primary" id="contact-retry-btn">Retry</button></div>`;
+      document.getElementById("contact-retry-btn")?.addEventListener("click", () => window.location.reload());
+    }
+    return;
+  }
 
   renderShopContactSummary(
     document.getElementById("contact-details-panel"),

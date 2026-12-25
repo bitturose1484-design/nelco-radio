@@ -11,6 +11,7 @@ import {
   getCategories,
   getPublicSettings,
   getPublishedProducts,
+  loadPublicSettings,
 } from "./data-service.js";
 import { initSharedChrome, renderProductGrid } from "./components.js";
 import {
@@ -527,9 +528,10 @@ function renderRelatedProducts(currentProduct, allProducts) {
   renderProductGrid(grid, related);
 }
 
-async function loadProductDetail(normalizedSku, settings, forceRefresh = false) {
+async function loadProductDetail(normalizedSku, forceRefresh = false) {
   try {
-    const [categories, allProducts] = await Promise.all([
+    const [settings, categories, allProducts] = await Promise.all([
+      loadPublicSettings(forceRefresh),
       getCategories(forceRefresh),
       getPublishedProducts(forceRefresh),
     ]);
@@ -554,7 +556,7 @@ async function loadProductDetail(normalizedSku, settings, forceRefresh = false) 
       "An error occurred while retrieving product details. Please try again.",
       {
         allowRetry: true,
-        onRetry: () => loadProductDetail(normalizedSku, settings, true),
+        onRetry: () => loadProductDetail(normalizedSku, true),
       }
     );
   }
@@ -562,7 +564,6 @@ async function loadProductDetail(normalizedSku, settings, forceRefresh = false) 
 
 async function initProductDetailPage() {
   initSharedChrome();
-  const settings = getPublicSettings();
 
   const params = new URLSearchParams(window.location.search);
   const rawId = params.get("id");
@@ -584,7 +585,7 @@ async function initProductDetailPage() {
     return;
   }
 
-  await loadProductDetail(normalized, settings);
+  await loadProductDetail(normalized);
 }
 
 if (document.readyState === "loading") {

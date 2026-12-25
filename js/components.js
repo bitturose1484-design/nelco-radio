@@ -7,7 +7,7 @@
  * summary, footer categories/directions hydration, and config text hydration.
  */
 
-import { getShopConfig } from "./config.js";
+import { getShopConfig, isDemoMode } from "./config.js";
 import { getCategories } from "./data-service.js";
 import {
   attachImageFallbacks,
@@ -303,6 +303,61 @@ export function initSharedChrome() {
       footerHoursEl.hidden = true;
     }
   }
+
+  const demoActive = isDemoMode();
+  document.querySelectorAll(".demo-strip").forEach((el) => {
+    el.hidden = !demoActive;
+  });
+  const modeNoteEl = document.getElementById("footer-mode-note");
+  if (modeNoteEl) {
+    modeNoteEl.textContent = demoActive
+      ? "INR (₹) Pricing • Demo catalogue mode active"
+      : "INR (₹) Pricing • Nelco Radio, Dumka";
+  }
+
+  initScrollReveals();
+}
+
+/**
+ * Lightweight single-fire reveal observer for [data-reveal] sections.
+ * Leaves everything visible if reduced-motion is enabled or IntersectionObserver is unsupported.
+ */
+function initScrollReveals() {
+  const revealNodes = document.querySelectorAll("[data-reveal]");
+  if (!revealNodes.length) return;
+
+  const reduced =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || typeof window.IntersectionObserver !== "function") {
+    revealNodes.forEach((el) => el.classList.add("is-revealed"));
+    return;
+  }
+
+  document.documentElement.classList.add("nr-reveal-ready");
+  const viewportHeight =
+    window.innerHeight || document.documentElement.clientHeight || 800;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-revealed");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { rootMargin: "0px 0px -24px 0px", threshold: 0.04 }
+  );
+
+  revealNodes.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < viewportHeight * 0.95) {
+      el.classList.add("is-revealed");
+    } else {
+      observer.observe(el);
+    }
+  });
 }
 
 /**

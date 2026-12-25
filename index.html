@@ -9,7 +9,7 @@
       content="Nelco Radio — Your Local Hub for Electronics & Robotics Components at Thana Road, Near Sona Hotel, Dumka, Jharkhand. Arduino, ESP32, sensors, motors, batteries, and project parts."
     />
     <link rel="canonical" href="https://nelco-radio.bitturose1484.workers.dev/" />
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="theme-color" content="#090C11" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
 
@@ -22,13 +22,29 @@
     />
     <meta property="og:image" content="https://nelco-radio.bitturose1484.workers.dev/assets/images/og-share.jpg" />
 
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var forceIntro = params.get("intro") === "1";
+          var seen = window.sessionStorage.getItem("nr_intro_seen") === "1";
+          var hasTargetHash = window.location.hash && window.location.hash.length > 1;
+          if (forceIntro || (!seen && !hasTargetHash)) {
+            document.documentElement.classList.add("intro-pending");
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <link rel="preload" as="image" href="assets/images/hero-workbench.webp" fetchpriority="high" />
     <link rel="modulepreload" href="js/main.js" />
+    <link rel="modulepreload" href="js/intro.js" />
     <link rel="modulepreload" href="js/data-service.js" />
     <link rel="modulepreload" href="js/components.js" />
 
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/intro.css" />
 
     <script type="application/ld+json">
       {
@@ -52,6 +68,101 @@
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
+    <!-- Five-Scene Cinematic Brand Introduction Overlay -->
+    <div
+      id="nr-intro-overlay"
+      class="nr-intro"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="intro-statement-title"
+      aria-hidden="true"
+      hidden
+    >
+      <div class="nr-intro__ambient" aria-hidden="true"></div>
+
+      <!-- Scene 3: Calibrated Technical Schematic Layer -->
+      <svg class="nr-intro__schematic" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g stroke="#1e293b" stroke-width="1" fill="none">
+          <line x1="0" y1="120" x2="1200" y2="120" />
+          <line x1="0" y1="240" x2="1200" y2="240" />
+          <line x1="0" y1="360" x2="1200" y2="360" />
+          <line x1="0" y1="480" x2="1200" y2="480" />
+          <line x1="0" y1="600" x2="1200" y2="600" />
+          <line x1="200" y1="0" x2="200" y2="720" />
+          <line x1="400" y1="0" x2="400" y2="720" />
+          <line x1="600" y1="0" x2="600" y2="720" />
+          <line x1="800" y1="0" x2="800" y2="720" />
+          <line x1="1000" y1="0" x2="1000" y2="720" />
+        </g>
+        <g stroke="#2563eb" stroke-width="1.5" fill="none">
+          <path d="M40 160 H220 L280 220 H400" />
+          <path d="M40 540 H190 L240 490 H360" />
+          <path d="M1160 180 H980 L920 240 H810" />
+          <path d="M1160 520 H990 L930 460 H820" />
+          <rect x="920" y="290" width="96" height="96" rx="10" />
+          <rect x="180" y="280" width="84" height="84" rx="42" />
+        </g>
+        <g fill="#22d3ee">
+          <circle cx="400" cy="220" r="4" />
+          <circle cx="360" cy="490" r="4" />
+          <circle cx="810" cy="240" r="4" />
+          <circle cx="820" cy="460" r="4" />
+        </g>
+      </svg>
+
+      <div class="nr-intro__topbar">
+        <p class="nr-intro__datum">
+          <span class="nr-intro__datum-dot" aria-hidden="true"></span>
+          <span>DUMKA &middot; JHARKHAND &middot; 814101</span>
+        </p>
+        <button id="intro-skip-btn" class="nr-intro__skip" type="button">
+          <span>Skip Intro</span>
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="nr-intro__stage">
+        <div class="nr-intro__brand-wrap">
+          <svg class="nr-intro__emblem" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+            <rect class="nr-intro__emblem-box" x="4" y="4" width="56" height="56" rx="14" />
+            <path class="nr-intro__emblem-n" d="M20 44V20l18 24V20" />
+            <circle class="nr-intro__emblem-dot" cx="46" cy="20" r="4" />
+          </svg>
+          <div class="nr-intro__brand-text">
+            <span class="nr-intro__wordmark">NELCO RADIO</span>
+            <span class="nr-intro__tagline-mini">ELECTRONICS &amp; ROBOTICS</span>
+          </div>
+          <div class="nr-intro__rule" aria-hidden="true"></div>
+        </div>
+
+        <div class="nr-intro__statement">
+          <h2 id="intro-statement-title" class="nr-intro__headline">
+            POWERING IDEAS.
+            <span>ENGINEERING POSSIBILITIES.</span>
+          </h2>
+          <p class="nr-intro__subcopy">
+            Your destination for electronics, robotics and the components that bring innovation to life.
+          </p>
+        </div>
+
+        <div class="nr-intro__actions">
+          <button id="intro-enter-btn" class="nr-intro__enter" type="button">
+            EXPLORE NELCO RADIO
+          </button>
+          <a id="intro-browse-link" class="nr-intro__browse" href="products.html">
+            Browse Catalogue &rarr;
+          </a>
+        </div>
+      </div>
+
+      <div class="nr-intro__footer">
+        <div class="nr-intro__progress-track" aria-hidden="true">
+          <div class="nr-intro__progress-fill"></div>
+        </div>
+        <p class="nr-intro__hint">Press ESC at any time to enter storefront</p>
+      </div>
+    </div>
+
     <div class="demo-strip" role="note" aria-label="Demo notice">
       <div class="container demo-strip__inner">
         <span class="badge badge--demo">Demo</span>
@@ -66,7 +177,7 @@
             class="brand-logo"
             src="assets/logo/nelco-logo.svg"
             alt="Nelco Radio — Electronics &amp; Robotics"
-            width="220"
+            width="226"
             height="44"
           />
         </a>
@@ -87,7 +198,7 @@
               class="retail-search__input"
               type="search"
               name="q"
-              placeholder="Search Arduino, ESP32, sensors, SKU..."
+              placeholder="Search Arduino, SKU..."
             />
             <button class="retail-search__btn" type="submit">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
@@ -117,8 +228,9 @@
 
           <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
             <a class="nav-link" href="index.html" aria-current="page">Home</a>
-            <a class="nav-link" href="products.html">Catalogue</a>
+            <a class="nav-link" href="products.html">Products</a>
             <a class="nav-link" href="#categories-section">Categories</a>
+            <a class="nav-link" href="#about">About</a>
             <a class="nav-link" href="contact.html">Contact</a>
           </nav>
         </div>
@@ -131,24 +243,30 @@
         <div class="container">
           <div class="hero-banner">
             <div class="hero-banner__body">
-              <p class="hero-meta-bar">Electronics &amp; Robotics Supply • Dumka</p>
+              <p class="hero-meta-bar">Electronics &amp; Robotics Supply &bull; Dumka</p>
               <h1 id="hero-heading" class="hero-title" data-config-text="tagline">
                 Your Local Hub for Electronics &amp; Robotics Components
               </h1>
               <p class="hero-tagline">
-                Microcontrollers, wireless modules, sensors, DC motors, 18650 batteries,
-                and DIY embedded parts with transparent INR pricing at Thana Road, Dumka.
+                Microcontrollers, wireless RF modules, sensors, DC motors, 18650 power cells,
+                and DIY embedded hardware with transparent INR pricing at Thana Road, Dumka.
               </p>
               <div class="hero-actions">
-                <a class="btn btn--primary" href="products.html">Browse Catalogue</a>
-                <a class="btn btn--secondary" href="#categories-section">Explore Categories</a>
+                <a class="btn btn--primary" href="products.html">Explore Products</a>
+                <a class="btn btn--secondary" href="contact.html">Contact Us</a>
+                <button
+                  type="button"
+                  id="hero-replay-intro-btn"
+                  class="btn btn--ghost btn--sm nav-link--replay"
+                  data-replay-intro
+                >Replay Intro</button>
               </div>
             </div>
 
             <div class="hero-banner__media">
               <img
                 src="assets/images/hero-workbench.webp"
-                alt="Arduino board, ESP32 module, ultrasonic sensor, DC motor, breadboard and jumper wires"
+                alt="Dark electronics workbench displaying Arduino Uno, ESP32 module, ultrasonic sensor, DC gear motor, breadboard and jumper wires"
                 width="960"
                 height="540"
                 fetchpriority="high"
@@ -159,12 +277,55 @@
         </div>
       </section>
 
-      <!-- Category Showcase -->
-      <section id="categories-section" class="section section--alt" aria-labelledby="categories-heading">
+      <!-- Brand Introduction Section (#about) -->
+      <section id="about" class="section" aria-labelledby="about-heading" data-reveal>
+        <div class="container about-grid">
+          <div class="about-copy">
+            <div>
+              <span class="section-eyebrow">About Nelco Radio</span>
+              <h2 id="about-heading" class="section-title">Precision Parts for Makers, Students &amp; Builders</h2>
+            </div>
+            <p>
+              Based at Thana Road, Near Sona Hotel, Dumka, Nelco Radio focuses on practical
+              electronics, robotics, and embedded development hardware for students, engineering
+              learners, hobbyists, and project builders across the region.
+            </p>
+            <p>
+              Each catalogue listing documents SKU identifiers, key electrical specifications, and
+              available bulk quantity rates so you can plan builds cleanly before enquiring directly
+              with the store.
+            </p>
+          </div>
+
+          <aside class="about-spec-card" aria-label="Store technical overview">
+            <ul class="about-spec-list">
+              <li>
+                <span class="about-spec-label">Store Location</span>
+                <span class="about-spec-val">Thana Road, Dumka 814101</span>
+              </li>
+              <li>
+                <span class="about-spec-label">Component Focus</span>
+                <span class="about-spec-val">MCUs, Sensors, RF, Motors</span>
+              </li>
+              <li>
+                <span class="about-spec-label">Currency</span>
+                <span class="about-spec-val">Indian Rupee (INR / &#8377;)</span>
+              </li>
+              <li>
+                <span class="about-spec-label">Order Workflow</span>
+                <span class="about-spec-val">WhatsApp Enquiry / Counter</span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Product Categories Showcase -->
+      <section id="categories-section" class="section section--alt" aria-labelledby="categories-heading" data-reveal>
         <div class="container">
           <div class="section-header">
             <div>
-              <span class="section-eyebrow">Shop By Category</span>
+              <span class="section-eyebrow">Component Architecture</span>
               <h2 id="categories-heading" class="section-title">Component Categories</h2>
             </div>
             <a class="btn btn--ghost btn--sm" href="products.html">All Parts</a>
@@ -179,14 +340,14 @@
       </section>
 
       <!-- Four Featured Products -->
-      <section class="section" aria-labelledby="featured-heading">
+      <section class="section" aria-labelledby="featured-heading" data-reveal>
         <div class="container">
           <div class="section-header">
             <div>
               <span class="section-eyebrow">Featured Hardware</span>
               <h2 id="featured-heading" class="section-title">Featured Products</h2>
             </div>
-            <a class="btn btn--ghost btn--sm" href="products.html">View All</a>
+            <a class="btn btn--ghost btn--sm" href="products.html?featured=true">View Featured</a>
           </div>
           <div id="featured-products-grid" class="product-grid">
             <div class="skeleton-card"></div>
@@ -198,7 +359,7 @@
       </section>
 
       <!-- Four New Arrivals -->
-      <section class="section section--alt" aria-labelledby="arrivals-heading">
+      <section class="section section--alt" aria-labelledby="arrivals-heading" data-reveal>
         <div class="container">
           <div class="section-header">
             <div>
@@ -216,12 +377,12 @@
         </div>
       </section>
 
-      <!-- Why Nelco Radio (Verified Focus Information Only) -->
-      <section class="section" aria-labelledby="why-heading">
+      <!-- Why Choose Nelco Radio (Verified Information Only) -->
+      <section class="section" aria-labelledby="why-heading" data-reveal>
         <div class="container">
           <div class="section-header">
             <div>
-              <span class="section-eyebrow">Store Focus</span>
+              <span class="section-eyebrow">Engineering Focus</span>
               <h2 id="why-heading" class="section-title">Why Nelco Radio</h2>
             </div>
           </div>
@@ -261,8 +422,77 @@
         </div>
       </section>
 
+      <!-- Professional Brand Showcase (#showcase) -->
+      <section id="showcase" class="section section--alt" aria-labelledby="showcase-heading" data-reveal>
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-eyebrow">Hardware Disciplines</span>
+              <h2 id="showcase-heading" class="section-title">Built for Embedded &amp; Robotics Systems</h2>
+            </div>
+            <a class="btn btn--ghost btn--sm" href="products.html">Browse Catalogue &rarr;</a>
+          </div>
+
+          <div class="showcase-grid">
+            <article class="showcase-card">
+              <div class="showcase-card__media">
+                <img
+                  src="assets/images/showcase-mcu.webp"
+                  alt="Macro studio shot of a blue microcontroller board on dark slate"
+                  width="800"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="showcase-card__body">
+                <span class="showcase-card__tag">Compute &amp; Logic</span>
+                <h3 class="showcase-card__title">Embedded Control Platforms</h3>
+                <p class="showcase-card__desc">Arduino boards, dual-core Wi-Fi/BLE MCUs, and USB-serial development kits for rapid prototyping.</p>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="showcase-card__media">
+                <img
+                  src="assets/images/showcase-rf.webp"
+                  alt="Close-up of a matte black RF wireless transceiver board with PCB antenna on dark surface"
+                  width="800"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="showcase-card__body">
+                <span class="showcase-card__tag">RF &amp; Telemetry</span>
+                <h3 class="showcase-card__title">Wireless &amp; Sensor Nodes</h3>
+                <p class="showcase-card__desc">2.4 GHz radio modules, ultrasonic rangefinders, and environmental sensors for connected builds.</p>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="showcase-card__media">
+                <img
+                  src="assets/images/showcase-robotics.webp"
+                  alt="Two-wheel drive robotics chassis with geared DC motors, servo turret and battery bay"
+                  width="800"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="showcase-card__body">
+                <span class="showcase-card__tag">Motion &amp; Power</span>
+                <h3 class="showcase-card__title">Mechatronics &amp; Chassis Systems</h3>
+                <p class="showcase-card__desc">Dual H-bridge motor drivers, geared BO motors, wheels, and rechargeable 18650 power setups.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <!-- Compact Address and Verified Contact Block -->
-      <section class="section section--alt" aria-labelledby="location-heading">
+      <section class="section" aria-labelledby="location-heading" data-reveal>
         <div class="container">
           <div class="section-header">
             <div>
@@ -290,6 +520,12 @@
             <p class="footer-tagline" data-config-text="tagline">
               Your Local Hub for Electronics &amp; Robotics Components
             </p>
+            <button
+              type="button"
+              id="replay-intro-btn"
+              class="btn btn--ghost btn--sm nav-link--replay"
+              data-replay-intro
+            >Replay Intro</button>
           </div>
 
           <div>
@@ -297,6 +533,7 @@
             <ul class="footer-links">
               <li><a href="index.html">Home</a></li>
               <li><a href="products.html">Full Catalogue</a></li>
+              <li><a href="#about">About Store</a></li>
               <li><a href="contact.html">Contact &amp; Map</a></li>
               <li>
                 <a
@@ -331,7 +568,7 @@
 
         <div class="footer-bottom">
           <span>&copy; <span id="footer-year"></span> <span data-config-text="shopName">Nelco Radio</span>. All rights reserved.</span>
-          <span>INR (&#8377;) Pricing &bull; Demo catalogue mode active</span>
+          <span id="footer-mode-note">INR (&#8377;) Pricing &bull; Demo catalogue mode active</span>
         </div>
       </div>
     </footer>

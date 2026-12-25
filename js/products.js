@@ -12,6 +12,7 @@ import {
   getCategories,
   getPublicSettings,
   getPublishedProducts,
+  loadPublicSettings,
 } from "./data-service.js";
 import {
   initSharedChrome,
@@ -37,6 +38,7 @@ const state = {
     q: "",
     category: "all",
     stock: "all",
+    featured: false,
     minPrice: "",
     maxPrice: "",
     sort: "recent",
@@ -57,6 +59,7 @@ function readFiltersFromUrl() {
   state.filters.q = (params.get("q") || "").trim();
   state.filters.category = params.get("category") || "all";
   state.filters.stock = params.get("stock") || "all";
+  state.filters.featured = params.get("featured") === "true";
   state.filters.minPrice = sanitizePriceFilter(params.get("minPrice"));
   state.filters.maxPrice = sanitizePriceFilter(params.get("maxPrice"));
   state.filters.sort = params.get("sort") || "recent";
@@ -69,6 +72,7 @@ function buildUrlFromFilters() {
     params.set("category", state.filters.category);
   }
   if (state.filters.stock !== "all") params.set("stock", state.filters.stock);
+  if (state.filters.featured) params.set("featured", "true");
   if (state.filters.minPrice !== "") {
     params.set("minPrice", state.filters.minPrice);
   }
@@ -126,6 +130,10 @@ function getFilteredProducts() {
       state.filters.stock === "out-of-stock" &&
       (product.stockQuantity === null || product.stockQuantity > 0)
     ) {
+      return false;
+    }
+
+    if (state.filters.featured && product.featured !== true) {
       return false;
     }
 
@@ -281,6 +289,12 @@ function renderActiveFilterChips() {
           : "Out of Stock Only",
     });
   }
+  if (state.filters.featured) {
+    chips.push({
+      key: "featured",
+      label: "Featured Only",
+    });
+  }
   if (state.filters.minPrice !== "" || state.filters.maxPrice !== "") {
     const min = state.filters.minPrice;
     const max = state.filters.maxPrice;
@@ -419,6 +433,7 @@ function applyControlsFromState() {
   const searchInput = document.getElementById("filter-search");
   const categorySelect = document.getElementById("filter-category");
   const stockSelect = document.getElementById("filter-stock");
+  const featuredCheckbox = document.getElementById("filter-featured");
   const minPriceInput = document.getElementById("filter-min-price");
   const maxPriceInput = document.getElementById("filter-max-price");
   const sortSelect = document.getElementById("filter-sort");
@@ -428,6 +443,7 @@ function applyControlsFromState() {
   if (searchInput) searchInput.value = state.filters.q;
   if (categorySelect) categorySelect.value = state.filters.category;
   if (stockSelect) stockSelect.value = state.filters.stock;
+  if (featuredCheckbox) featuredCheckbox.checked = Boolean(state.filters.featured);
   if (minPriceInput) minPriceInput.value = state.filters.minPrice;
   if (maxPriceInput) maxPriceInput.value = state.filters.maxPrice;
   if (sortSelect) sortSelect.value = state.filters.sort;
@@ -440,6 +456,7 @@ function resetAllFilters() {
     q: "",
     category: "all",
     stock: "all",
+    featured: false,
     minPrice: "",
     maxPrice: "",
     sort: "recent",
@@ -483,6 +500,7 @@ function bindFilterControls() {
   const searchInput = document.getElementById("filter-search");
   const categorySelect = document.getElementById("filter-category");
   const stockSelect = document.getElementById("filter-stock");
+  const featuredCheckbox = document.getElementById("filter-featured");
   const minPriceInput = document.getElementById("filter-min-price");
   const maxPriceInput = document.getElementById("filter-max-price");
   const sortSelect = document.getElementById("filter-sort");
@@ -558,6 +576,15 @@ function bindFilterControls() {
     });
   }
 
+  if (featuredCheckbox) {
+    featuredCheckbox.addEventListener("change", (event) => {
+      state.filters.featured = Boolean(event.target.checked);
+      state.visibleCount = state.pageSize;
+      syncFiltersToUrl(true);
+      renderCatalogue();
+    });
+  }
+
   if (sortSelect) {
     sortSelect.addEventListener("change", (event) => {
       state.filters.sort = event.target.value;
@@ -574,6 +601,7 @@ function bindFilterControls() {
       if (key === "q") state.filters.q = "";
       if (key === "category") state.filters.category = "all";
       if (key === "stock") state.filters.stock = "all";
+      if (key === "featured") state.filters.featured = false;
       if (key === "price") {
         state.filters.minPrice = "";
         state.filters.maxPrice = "";
@@ -690,7 +718,12 @@ async function loadCatalogueData(forceRefresh = false) {
 
 async function initCataloguePage() {
   initSharedChrome();
-  const settings = getPublicSettings();
+  let settings = getPublicSettings();
+  try {
+    settings = await loadPublicSettings();
+  } catch (err) {
+    console.error("Failed to load public store settings:", err);
+  }
   state.pageSize = settings.productsPerPage || 8;
   state.visibleCount = state.pageSize;
 
